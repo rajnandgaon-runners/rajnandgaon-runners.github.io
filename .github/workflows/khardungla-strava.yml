@@ -1,0 +1,43 @@
+name: Khardungla Strava update
+
+on:
+  schedule:
+    - cron: "30 5 * * *"   # 11:00 AM IST
+    - cron: "30 15 * * *"  # 9:00 PM IST
+  workflow_dispatch:
+    inputs:
+      baseline:
+        description: "Baseline only: mark current Strava feed as already seen, count nothing"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: khardungla-strava
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Read Strava club and update data
+        env:
+          STRAVA_CLIENT_ID: ${{ secrets.STRAVA_CLIENT_ID }}
+          STRAVA_CLIENT_SECRET: ${{ secrets.STRAVA_CLIENT_SECRET }}
+          STRAVA_REFRESH_TOKEN: ${{ secrets.STRAVA_REFRESH_TOKEN }}
+          STRAVA_CLUB_ID: "746980"
+        run: python3 scripts/strava_update.py ${{ inputs.baseline && '--baseline' || '' }}
+      - name: Commit and publish
+        run: |
+          git config user.name "khardungla-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add khardungla-data.json data/
+          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
+          git commit -m "Khardungla Strava update $(TZ=Asia/Kolkata date '+%d %b %H:%M IST')"
+          git push
