@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>खारदुंगला टीम चैलेंज · Rajnandgaon Runners</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&family=Hind:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f5f0ea;--card:#fff;--ink:#1a1a1a;--mute:#7a736b;--line:#ece4d9;--acc:#ea580c;
+--pg:#c2410c;--nb:#be185d;--zk:#15803d;--sd:#4338ca}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Poppins,Hind,system-ui,sans-serif;font-size:15px;line-height:1.45}
+.wrap{max-width:980px;margin:0 auto;padding:18px 14px 90px}
+.kicker{color:var(--acc);font-weight:700;letter-spacing:.14em;font-size:12px}
+h1{font-size:clamp(26px,6vw,44px);margin:4px 0 2px;line-height:1.1;font-weight:800}
+.sub{color:var(--mute);margin:0 0 6px}
+.sub b{color:var(--ink)}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 14px}
+.pill{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:13px}
+.pill b{color:var(--acc)}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin:6px 0 14px;position:sticky;top:0;background:var(--bg);padding:8px 0;z-index:5}
+.tab{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:8px 14px;font:inherit;font-weight:600;cursor:pointer;white-space:nowrap}
+.tab.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
+.card h2{margin:0 0 10px;font-size:19px}
+.muted{color:var(--mute);font-size:13px}
+.grid{display:grid;gap:12px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.g5{grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
+.cp{border-top:5px solid var(--c);border-radius:14px;background:var(--card);border-left:1px solid var(--line);border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:12px}
+.cp .n{font-size:12px;color:var(--mute)}.cp .t{font-weight:700;color:var(--c);font-size:17px}
+.cp .k{font-size:24px;font-weight:800}.cp .d{font-size:13px}
+.row{display:grid;grid-template-columns:150px 1fr 90px;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.tname{font-weight:700;font-size:17px}
+.bar{position:relative;height:14px;background:#efe7dc;border-radius:99px}
+.bar>i{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:var(--c)}
+.bar>s{position:absolute;top:-4px;bottom:-4px;width:2px;background:#b9ad9d}
+.km{font-weight:800;text-align:right;color:var(--c);font-size:17px}
+.note{font-size:12.5px;color:var(--mute);margin-top:3px}
+.ok{color:#15803d;font-weight:600}.bad{color:#b91c1c;font-weight:600}
+.leader{display:inline-block;background:#fde68a;border-radius:6px;padding:0 6px;font-size:12px;margin-left:4px}
+select,input,textarea{font:inherit;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:#fff;width:100%}
+table{width:100%;border-collapse:collapse}
+td,th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;font-size:14px}
+th{color:var(--mute);font-weight:400;font-size:12px}
+td.r,th.r{text-align:right}
+.mini{height:8px;background:#efe7dc;border-radius:99px;overflow:hidden;min-width:60px}
+.mini>i{display:block;height:100%;background:var(--c)}
+.badge{font-size:11px;background:var(--acc);color:#fff;border-radius:5px;padding:1px 5px;margin-left:4px}
+.medal{font-size:12px;background:#dcfce7;color:#166534;border-radius:6px;padding:1px 6px;margin-left:4px;white-space:nowrap}
+.big{font-size:34px;font-weight:800;line-height:1}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:12px 0}
+.stat{background:#faf6f0;border-radius:12px;padding:10px}
+.stat .l{font-size:12px;color:var(--mute)}.stat .v{font-size:22px;font-weight:800}
+.teamchips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.chip{border:2px solid var(--c);color:var(--c);background:#fff;border-radius:12px;padding:7px 12px;font:inherit;font-weight:700;cursor:pointer}
+.chip.on{background:var(--c);color:#fff}
+svg text{font-family:Poppins,Hind,sans-serif}
+.empty{padding:14px;background:#fff7ed;border:1px dashed #fdba74;border-radius:12px;color:#9a3412;font-size:14px}
+.hide{display:none}
+@media(max-width:560px){.row{grid-template-columns:1fr 70px}.row .mid{grid-column:1/3;order:3}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a href="/" style="display:inline-block;margin-bottom:10px;color:var(--ink);text-decoration:none;font-weight:600;background:#fff;border:1px solid var(--line);border-radius:10px;padding:6px 12px">← ऐप पर वापस</a>
+  <div class="kicker">RAJNANDGAON RUNNERS · खारदुंगला टीम चैलेंज</div>
+  <h1>⛰️ खारदुंगला चैलेंज · <span class="goalTxt"></span> km</h1>
+  <p class="sub">7 दिसंबर 2026 – 7 मार्च 2027 · 4 टीमें · <span class="nRun"></span> रनर · Run + Walk · <b>जो टीम सबसे पहले <span class="goalTxt"></span> km पहुँचेगी, वही विजेता! 🏆</b></p>
+  <div class="meta">
+    <span class="pill" id="dayPill"></span>
+    <span class="pill" id="updPill"></span>
+    <span class="pill">🔄 अपडेट: रोज़ <b>सुबह 11 बजे</b> और <b>रात 9 बजे</b></span>
+  </div>
+
+  <div class="tabs">
+    <button class="tab on" data-t="live">📍 लाइव स्थिति</button>
+    <button class="tab" data-t="team">👥 टीम</button>
+    <button class="tab" data-t="runner">🏃 रनर</button>
+    <button class="tab" data-t="rules">📜 नियम और पड़ाव</button>
+    <button class="tab hide" data-t="admin" id="adminTab">🔧 अपडेट</button>
+  </div>
+
+  <!-- LIVE -->
+  <section id="t-live">
+    <div class="card">
+      <h2>🗺️ रास्ते पर टीमें</h2>
+      <svg id="route" viewBox="0 0 600 310" width="100%" role="img" aria-label="रूट पर टीमों की स्थिति"></svg>
+    </div>
+    <div class="card">
+      <h2>🏁 टीमों की स्थिति</h2>
+      <div id="standings"></div>
+    </div>
+    <div class="card">
+      <h2>📈 टीम km, समय के साथ</h2>
+      <p class="muted" style="margin:-4px 0 6px">बिंदीदार रेखा = कट-ऑफ़ तारीख और km</p><svg id="trend" viewBox="0 0 600 320" width="100%"></svg>
+    </div>
+    <div class="card">
+      <h2>⭐ टॉप 10 रनर</h2>
+      <div id="top10"></div>
+    </div>
+  </section>
+
+  <!-- TEAM -->
+  <section id="t-team" class="hide">
+    <div class="teamchips" id="teamChips"></div>
+    <div class="card" id="teamDetail"></div>
+  </section>
+
+  <!-- RUNNER -->
+  <section id="t-runner" class="hide">
+    <div class="card">
+      <label class="muted" for="runnerSel">रनर चुनें</label>
+      <select id="runnerSel"></select>
+      <div id="runnerDetail" style="margin-top:12px"></div>
+    </div>
+    <div class="card">
+      <h2>📋 सभी रनर</h2>
+      <div id="allRunners"></div>
+    </div>
+  </section>
+
+  <!-- RULES -->
+  <section id="t-rules" class="hide">
+    <div class="grid g5" id="cpCards" style="margin-bottom:14px"></div>
+    <div class="grid g2">
+      <div class="card"><h2>🏃🚶 क्या गिना जाएगा</h2>Strava पर Run और Walk, दोनों के km। Activity visibility <b>"Everyone"</b> रखें, वरना km नहीं गिने जाएंगे।</div>
+      <div class="card"><h2>🏆 विजेता</h2>जो टीम सबसे पहले <span class="goalTxt"></span> km (लेह) पूरे करेगी।</div>
+      <div class="card"><h2>⏰ कट-ऑफ़ चूके तो</h2>हर चूके पड़ाव पर टीम के फ़िनिश में <b>+100 km</b> जुड़ेंगे। कट-ऑफ़ = उस रविवार रात 11:59 बजे तक।</div>
+      <div class="card"><h2>🏅 मेडल</h2>विजेता टीम के सभी सदस्य + अपना न्यूनतम टारगेट पूरा करने वाला हर रनर।</div>
+      <div class="card"><h2>📣 साप्ताहिक स्थिति</h2>हर मंगलवार हर टीम की रास्ते पर स्थिति ग्रुप में आएगी। इस पेज पर रोज़ दो बार अपडेट।</div>
+      <div class="card"><h2>⚖️ टीमें</h2>टीमें पिछले 6 हफ़्तों और 2026 की रफ़्तार के हिसाब से बराबर बाँटी गई हैं। न्यूनतम टारगेट = 13 हफ़्तों में आपका व्यक्तिगत टारगेट।</div>
+    </div>
+  </section>
+
+  <!-- ADMIN -->
+  <section id="t-admin" class="hide">
+    <div class="card">
+      <h2>🔧 km अपडेट करें</h2>
+      <p class="muted">हर रनर का 7 दिसंबर से अब तक का <b>कुल</b> km डालें (Strava, Run + Walk)। फिर "फ़ाइल बनाएँ" दबाएँ और नई <code>khardungla-data.json</code> साइट पर अपलोड करें।</p>
+      <label class="muted">अपडेट का समय</label>
+      <input type="datetime-local" id="admAt" style="margin-bottom:10px">
+      <div id="admRows"></div>
+      <button class="tab on" id="admBuild" style="margin-top:12px">📄 फ़ाइल बनाएँ</button>
+      <textarea id="admOut" rows="6" style="margin-top:10px" readonly></textarea>
+    </div>
+  </section>
+
+  <p class="muted" style="margin-top:20px">स्रोत: Strava (Run + Walk, visibility Everyone)। किसी के km में गड़बड़ हो तो अपने टीम कप्तान को बताएं।</p>
+</div>
+
+<script>
+const TEAMS=[
+ {id:"pg",name:"पैंगोंग",emoji:"🏔️",color:"#c2410c",captain:"Chandrabhushan Gaydhane",runners:[
+  ["Chandrabhushan Gaydhane",300],["Dr. Gaurav Sakhare",400],["Nimish Thakker",350],["Durgesh Shukla",250],["Danish Ali",200],["Jitendra Sharma",100],["Jayesh Kothari",100,1],["Sandhya Rajesh Sahu",100,1],["Rahul Bohra",100],["Vikas Yadav",100],["Rajiv Nahata",100],["Anshu Bagga",100],["Versha Sharma",100],["Vinita Tiwari",100]]},
+ {id:"nb",name:"नुब्रा",emoji:"🐫",color:"#be185d",captain:"Umesh Kakirwar",runners:[
+  ["Umesh Kakirwar",200],["Pankaj Shrirange",550],["Dr. Pawan Jethani",350],["Suraj Gupta",300],["Murli Khandelwal",150],["Greaty Singh",150],["Rajesh Sahu",100,1],["Vinod Pawar",100,1],["Omprakash Sahu",100],["Kunal",200],["Navin Jain",100],["Dr. Shirish Agrawal",100],["Kaushal",100]]},
+ {id:"zk",name:"ज़ांस्कर",emoji:"❄️",color:"#15803d",captain:"Gaurav Parakh",runners:[
+  ["Gaurav Parakh",150],["Girdhari Lal Panjwani",650],["Atul Raicha",250],["Nilesh Jain",200],["Jitesh Jain",200],["Neeraj Hariharno",150],["Hardeep Kaur",100],["Navin Tiwari",100,1],["Manjusha Agrawal Chopda",100,1],["Kushal Kothari",100],["Akash Ostwal",100],["Nikunj",100],["Ankit Sharma",100],["Prabhjot",100]]},
+ {id:"sd",name:"सिंधु",emoji:"🌊",color:"#4338ca",captain:"Lokesh Agrawal",runners:[
+  ["Lokesh Agrawal",100],["Manoj Kumar Sharma",900],["Mahesh Bajaj",300],["Priyanka S",200],["Ravi Golchha",200],["Ramandeep Singh Bhatia",100],["Nikket Kumarr Jain",100,1],["Saurabh Agrawal",100,1],["Arpit Jain",100],["Satpal Singh",200],["Yash Nahta",100],["Arpit Parakh",100],["Vicky Bhatia",100]]}
+];
+// cut-off = end of that Sunday, IST
+// कुल दूरी और पड़ाव (km) यहाँ बदलें
+const GOAL=3500, CP_KM=[800,1600,2200,2750,3500];
+const CPS=[
+ {n:"पड़ाव 1",name:"नॉर्थ पुल्लू",km:CP_KM[0],cut:"2026-12-27",label:"रवि 27 दिसंबर",c:"#2f5d62",elev:.45},
+ {n:"पड़ाव 2",name:"खारदुंगला टॉप 🚩",km:CP_KM[1],cut:"2027-01-17",label:"रवि 17 जनवरी",c:"#7f2d1e",elev:1},
+ {n:"पड़ाव 3",name:"साउथ पुल्लू",km:CP_KM[2],cut:"2027-01-31",label:"रवि 31 जनवरी",c:"#4a4566",elev:.6},
+ {n:"पड़ाव 4",name:"मेंडक मोड़",km:CP_KM[3],cut:"2027-02-14",label:"रवि 14 फ़रवरी",c:"#5b4a2e",elev:.32},
+ {n:"फ़िनिश",name:"लेह 🏆",km:CP_KM[4],cut:"2027-03-07",label:"रवि 7 मार्च",c:"#2d4a35",elev:.2}
+];
+const START=new Date("2026-12-07T00:00:00+05:30"), END=new Date("2027-03-07T23:59:59+05:30");
+const cutTime=cp=>new Date(cp.cut+"T23:59:59+05:30");
+const fmt=n=>Math.round(n).toLocaleString("en-IN");
+const fmt1=n=>(Math.round(n*10)/10).toLocaleString("en-IN");
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const RUNNERS=[];TEAMS.forEach(t=>t.runners.forEach(([name,target,isNew],i)=>RUNNERS.push({name,target,isNew:!!isNew,team:t,cap:i===0})));
+
+let DATA={updates:[]};
+const kmAt=(u,name)=>u&&u.km&&+u.km[name]||0;
+const teamKm=(u,t)=>t.runners.reduce((s,r)=>s+kmAt(u,r[0]),0);
+
+function teamState(t){
+  const ups=DATA.updates, last=ups[ups.length-1], now=new Date();
+  const km=teamKm(last,t); let missed=0; const cps=[];
+  CPS.forEach((cp,i)=>{
+    const ct=cutTime(cp);
+    // first update where team reached this checkpoint
+    const hit=ups.find(u=>teamKm(u,t)>=cp.km);
+    let st;
+    if(hit && new Date(hit.at)<=ct) st="ok";
+    else if(now>ct && i<CPS.length-1){st="miss";missed++}
+    else if(now>ct) st="late"; else st="open";
+    cps.push({cp,st,hitAt:hit&&hit.at});
+  });
+  const finish=GOAL+missed*100;
+  const fin=ups.find(u=>teamKm(u,t)>=finish);
+  const next=CPS.find(cp=>km<cp.km);
+  return {t,km,missed,finish,cps,next,finishedAt:fin&&fin.at};
+}
+
+function daysLeftTo(d){return Math.max(0,(d-new Date())/864e5)}
+
+function renderHeader(){
+  const now=new Date();
+  let day=Math.floor((now-START)/864e5)+1;
+  document.getElementById("dayPill").innerHTML= now<START?`🚩 शुरुआत: <b>सोमवार 7 दिसंबर</b>`: now>END?`🏁 चैलेंज पूरा`:`📅 दिन <b>${day}</b> / 91`;
+  const last=DATA.updates[DATA.updates.length-1];
+  document.getElementById("updPill").innerHTML= last?`🕒 आख़िरी अपडेट: <b>${new Date(last.at).toLocaleString("hi-IN",{timeZone:"Asia/Kolkata",day:"numeric",month:"short",hour:"numeric",minute:"2-digit"})}</b>`:`🕒 अभी कोई अपडेट नहीं · सभी टीमें बेस कैंप पर`;
+}
+
+function renderRoute(states){
+  const W=600,H=310,x0=16,x1=584,yb=250,yt=75;
+  const X=km=>x0+(x1-x0)*km/GOAL;
+  const pts=[[0,.08],...CPS.map(c=>[c.km,c.elev])];
+  const Y=e=>yb-(yb-yt)*e;
+  const elev=km=>{for(let i=1;i<pts.length;i++){if(km<=pts[i][0]){const[a,ea]=pts[i-1],[b,eb]=pts[i];const f=(km-a)/(b-a);return ea+(eb-ea)*(0.5-Math.cos(Math.PI*f)/2)}}return pts[pts.length-1][1]};
+  let d="";for(let k=0;k<=GOAL;k+=GOAL/140)d+=(k?"L":"M")+X(k).toFixed(1)+","+Y(elev(k)).toFixed(1);
+  let s=`<path d="${d} L${x1},${H} L${x0},${H}Z" fill="#e6e0d8"/><path d="${d}" fill="none" stroke="#6b3a2a" stroke-width="7" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#fff" stroke-width="1.5" stroke-dasharray="7 6"/>`;
+  s+=`<text x="${x0}" y="${yb+50}" font-size="14" font-weight="700">🏁 खारदुंग गाँव · 0 km</text>`;
+  CPS.forEach((c,i)=>{const cx=X(c.km),cy=Y(c.elev);
+    s+=`<circle cx="${cx}" cy="${cy}" r="13" fill="${c.c}" stroke="#fff" stroke-width="3"/><text x="${cx}" y="${cy+4.5}" font-size="12" fill="#fff" text-anchor="middle" font-weight="700">${i<4?i+1:"🏆"}</text>`;
+    s+=`<text x="${Math.min(Math.max(cx,40),x1-30)}" y="${cy-24}" font-size="15" text-anchor="middle" font-weight="700">${c.name.replace(/ ?[🚩🏆]/u,"")}</text><text x="${Math.min(Math.max(cx,40),x1-30)}" y="${cy-42}" font-size="13" fill="#7a736b" text-anchor="middle">${fmt(c.km)} km</text>`;});
+  states.forEach((st,i)=>{const k=Math.min(st.km,GOAL),cx=X(k),cy=Y(elev(k));const off=(i-1.5)*14;
+    s+=`<line x1="${cx+off}" y1="${cy}" x2="${cx+off}" y2="${cy+30}" stroke="${st.t.color}" stroke-width="2.5"/><path d="M${cx+off},${cy+16} l14,7 l-14,7z" fill="${st.t.color}"/><circle cx="${cx+off}" cy="${cy}" r="5" fill="${st.t.color}" stroke="#fff" stroke-width="2"/>`;});
+  document.getElementById("route").innerHTML=s;
+}
+
+function cpNote(st){
+  if(st.finishedAt) return `<span class="ok">🏆 लेह पहुँच गई!</span>`;
+  const n=st.next; if(!n) return "";
+  const cpst=st.cps.find(c=>c.cp===n);
+  const left=n.km-st.km, dl=daysLeftTo(cutTime(n));
+  let txt=`अगला: <b>${n.name.replace(/ ?[🚩🏆]/u,"")}</b> · ${fmt(left)} km बाकी`;
+  if(cpst.st==="open"&&dl>0) txt+=` · कट-ऑफ़ ${n.label} तक ≈ <b>${fmt(left/Math.max(dl,1))} km/दिन</b> चाहिए`;
+  return txt;
+}
+
+function renderStandings(states){
+  const sorted=[...states].sort((a,b)=>(b.km-b.missed*100)-(a.km-a.missed*100));
+  const hasData=DATA.updates.length>0;
+  let h="";
+  sorted.forEach((st,i)=>{
+    const pct=Math.min(100,st.km/st.finish*100);
+    const ticks=CPS.slice(0,4).map(c=>`<s style="left:${c.km/st.finish*100}%"></s>`).join("");
+    const ok=st.cps.filter(c=>c.st==="ok").length;
+    h+=`<div class="row" style="--c:${st.t.color}">
+      <div><div class="tname" style="color:${st.t.color}">${st.t.emoji} ${st.t.name}${hasData&&i===0&&st.km>0?'<span class="leader">आगे</span>':''}</div><div class="note">कप्तान: ${esc(st.t.captain)}</div></div>
+      <div class="mid"><div class="bar">${ticks}<i style="width:${pct}%"></i></div><div class="note">${cpNote(st)}${ok?` · ✅ ${ok} पड़ाव समय पर`:""}${st.missed?` · <span class="bad">⏰ ${st.missed} कट-ऑफ़ चूके → फ़िनिश ${fmt(st.finish)} km</span>`:""}</div></div>
+      <div class="km">${fmt(st.km)} km<div class="note" style="text-align:right">${fmt1(pct)}%</div></div></div>`;
+  });
+  document.getElementById("standings").innerHTML=h;
+}
+
+function renderTrend(states){
+  const el=document.getElementById("trend"), ups=DATA.updates;
+  if(ups.length<1){el.outerHTML=`<div class="empty" id="trend">पहले अपडेट (7 दिसंबर, सुबह 11 बजे) के बाद यहाँ ग्राफ़ दिखेगा।</div>`;return}
+  const W=600,H=320,l=46,r=12,t=40,b=35;
+  const t0=START.getTime(),t1=Math.max(Date.now(),new Date(ups[ups.length-1].at).getTime(),t0+7*864e5);
+  const tEnd=Math.min(END.getTime(),Math.max(t1,t0+14*864e5));
+  const maxKm=Math.max(...TEAMS.map(tm=>teamKm(ups[ups.length-1],tm)),650);
+  const yMax=(CPS.find(c=>c.km>=maxKm)||CPS[4]).km;
+  const X=tt=>l+(W-l-r)*(tt-t0)/(tEnd-t0), Y=k=>H-b-(H-t-b)*k/yMax;
+  let s="";
+  CPS.filter(c=>c.km<=yMax).forEach(c=>{s+=`<line x1="${l}" x2="${W-r}" y1="${Y(c.km)}" y2="${Y(c.km)}" stroke="#ece4d9"/><text x="${l-6}" y="${Y(c.km)+4}" font-size="13" fill="#7a736b" text-anchor="end">${fmt(c.km)}</text>`;
+    const cx=X(cutTime(c).getTime()); if(cx<=W-r) s+=`<line x1="${cx}" x2="${cx}" y1="${Y(c.km)}" y2="${H-b}" stroke="${c.c}" stroke-dasharray="3 3"/><circle cx="${cx}" cy="${Y(c.km)}" r="4" fill="${c.c}"/>`;});
+  s+=`<line x1="${l}" x2="${W-r}" y1="${H-b}" y2="${H-b}" stroke="#b9ad9d"/>`;
+  for(let d=t0;d<=tEnd;d+=7*864e5){s+=`<text x="${X(d)}" y="${H-12}" font-size="13" fill="#7a736b" text-anchor="middle">${new Date(d).toLocaleDateString("hi-IN",{day:"numeric",month:"short",timeZone:"Asia/Kolkata"})}</text>`}
+  TEAMS.forEach(tm=>{let p=`M${X(t0)},${Y(0)}`;ups.forEach(u=>{p+=`L${X(new Date(u.at).getTime()).toFixed(1)},${Y(teamKm(u,tm)).toFixed(1)}`});
+    const lu=ups[ups.length-1];s+=`<path d="${p}" fill="none" stroke="${tm.color}" stroke-width="3" stroke-linejoin="round"/><circle cx="${X(new Date(lu.at).getTime())}" cy="${Y(teamKm(lu,tm))}" r="4.5" fill="${tm.color}"/>`});
+  s+=TEAMS.map((tm,i)=>`<circle cx="${l+8+i*120}" cy="${12}" r="6" fill="${tm.color}"/><text x="${l+18+i*120}" y="${17}" font-size="15" font-weight="700" fill="${tm.color}">${tm.name}</text>`).join("");
+  
+  el.innerHTML=s;
+}
+
+function runnerStats(){
+  const last=DATA.updates[DATA.updates.length-1];
+  const arr=RUNNERS.map(r=>({...r,km:kmAt(last,r.name)}));
+  [...arr].sort((a,b)=>b.km-a.km).forEach((r,i)=>r.rank=i+1);
+  TEAMS.forEach(t=>arr.filter(r=>r.team===t).sort((a,b)=>b.km-a.km).forEach((r,i)=>r.trank=i+1));
+  return arr;
+}
+
+function runnerTable(list,showTeam){
+  return `<table><tr><th>#</th><th>रनर</th>${showTeam?"<th>टीम</th>":""}<th class="r">km</th><th class="r">टारगेट</th><th style="width:22%">प्रगति</th></tr>`+
+  list.map((r,i)=>{const p=Math.min(100,r.km/r.target*100);return `<tr style="--c:${r.team.color}"><td>${i+1}</td><td>${r.cap?"⭐ ":""}<a href="#" data-runner="${esc(r.name)}" style="color:inherit">${esc(r.name)}</a>${r.isNew?'<span class="badge">नए</span>':""}${r.km>=r.target?'<span class="medal">🏅 टारगेट पूरा</span>':""}</td>${showTeam?`<td style="color:${r.team.color};font-weight:600">${r.team.name}</td>`:""}<td class="r"><b>${fmt1(r.km)}</b></td><td class="r">${r.target}</td><td><div class="mini"><i style="width:${p}%"></i></div></td></tr>`}).join("")+`</table>`;
+}
+
+let curTeam=TEAMS[0].id;
+function renderTeam(states,rs){
+  document.getElementById("teamChips").innerHTML=TEAMS.map(t=>`<button class="chip${t.id===curTeam?" on":""}" style="--c:${t.color}" data-team="${t.id}">${t.emoji} ${t.name}</button>`).join("");
+  const st=states.find(s=>s.t.id===curTeam),t=st.t;
+  const list=rs.filter(r=>r.team===t).sort((a,b)=>b.km-a.km||b.target-a.target);
+  const met=list.filter(r=>r.km>=r.target).length;
+  const rank=[...states].sort((a,b)=>(b.km-b.missed*100)-(a.km-a.missed*100)).indexOf(st)+1;
+  const cpRows=st.cps.map(c=>`<tr><td>${c.cp.name}</td><td class="r">${fmt(c.cp.km)}</td><td>${c.cp.label}</td><td>${c.st==="ok"?`<span class="ok">✅ ${new Date(c.hitAt).toLocaleDateString("hi-IN",{day:"numeric",month:"short",timeZone:"Asia/Kolkata"})}</span>`:c.st==="miss"?'<span class="bad">⏰ चूका (+100 km)</span>':c.st==="late"?'<span class="bad">समय ख़त्म</span>':"⏳ बाकी"}</td></tr>`).join("");
+  document.getElementById("teamDetail").innerHTML=`<div style="--c:${t.color}">
+   <h2 style="color:${t.color};font-size:26px">${t.emoji} टीम ${t.name}</h2><div class="muted">कप्तान: ${esc(t.captain)} · ${t.runners.length} रनर</div>
+   <div class="stats"><div class="stat"><div class="l">कुल km</div><div class="v" style="color:${t.color}">${fmt1(st.km)}</div></div>
+   <div class="stat"><div class="l">स्थान</div><div class="v">#${rank} / 4</div></div>
+   <div class="stat"><div class="l">फ़िनिश लाइन</div><div class="v">${fmt(st.finish)}</div></div>
+   <div class="stat"><div class="l">टारगेट पूरा</div><div class="v">${met} / ${list.length}</div></div></div>
+   <div class="bar" style="margin:6px 0 4px">${CPS.slice(0,4).map(c=>`<s style="left:${c.km/st.finish*100}%"></s>`).join("")}<i style="width:${Math.min(100,st.km/st.finish*100)}%"></i></div>
+   <div class="note" style="margin-bottom:14px">${cpNote(st)}</div>
+   <h2>पड़ाव</h2><table><tr><th>पड़ाव</th><th class="r">km</th><th>कट-ऑफ़</th><th>स्थिति</th></tr>${cpRows}</table>
+   <h2 style="margin-top:16px">रनर</h2>${runnerTable(list,false)}</div>`;
+}
+
+function renderRunner(rs){
+  const sel=document.getElementById("runnerSel"), name=sel.value, r=rs.find(x=>x.name===name);
+  const st=teamState(r.team); const p=Math.min(100,r.km/r.target*100);
+  const dl=daysLeftTo(END), need=Math.max(0,r.target-r.km);
+  const share=st.km?r.km/st.km*100:0;
+  document.getElementById("runnerDetail").innerHTML=`<div style="--c:${r.team.color}">
+   <div class="big">${esc(r.name)}${r.isNew?'<span class="badge">नए</span>':""}</div>
+   <div style="color:${r.team.color};font-weight:700;margin-top:4px">${r.team.emoji} टीम ${r.team.name}${r.cap?" · ⭐ कप्तान":""}</div>
+   <div class="stats"><div class="stat"><div class="l">अब तक</div><div class="v" style="color:${r.team.color}">${fmt1(r.km)} km</div></div>
+   <div class="stat"><div class="l">न्यूनतम टारगेट</div><div class="v">${r.target} km</div></div>
+   <div class="stat"><div class="l">टीम में स्थान</div><div class="v">#${r.trank} / ${r.team.runners.length}</div></div>
+   <div class="stat"><div class="l">सभी ${RUNNERS.length} में</div><div class="v">#${r.rank}</div></div>
+   <div class="stat"><div class="l">टीम के km में हिस्सा</div><div class="v">${fmt1(share)}%</div></div></div>
+   <div class="bar"><i style="width:${p}%"></i></div>
+   <div class="note" style="margin-top:6px">${r.km>=r.target?'<span class="ok">🏅 टारगेट पूरा! मेडल पक्का।</span>':`टारगेट का ${fmt1(p)}% · ${fmt1(need)} km बाकी${dl>0?` · ≈ ${fmt1(need/Math.max(dl/7,1/7))} km/हफ़्ता`:""}`}</div></div>`;
+}
+
+function renderAll(){
+  document.querySelectorAll(".goalTxt").forEach(e=>e.textContent=fmt(GOAL));document.querySelectorAll(".nRun").forEach(e=>e.textContent=RUNNERS.length);
+  const states=TEAMS.map(teamState), rs=runnerStats();
+  renderHeader();renderRoute(states);renderStandings(states);renderTrend(states);
+  const top=[...rs].sort((a,b)=>b.km-a.km).slice(0,10);
+  document.getElementById("top10").innerHTML=DATA.updates.length?runnerTable(top,true):`<div class="empty">चैलेंज 7 दिसंबर से शुरू। पहला अपडेट सुबह 11 बजे।</div>`;
+  renderTeam(states,rs);
+  const sel=document.getElementById("runnerSel");
+  if(!sel.options.length){sel.innerHTML=TEAMS.map(t=>`<optgroup label="${t.emoji} ${t.name}">`+t.runners.map(r=>`<option>${esc(r[0])}</option>`).join("")+`</optgroup>`).join("");
+    const saved=localStorage.getItem("kh_runner"); if(saved&&RUNNERS.some(r=>r.name===saved)) sel.value=saved;}
+  renderRunner(rs);
+  document.getElementById("allRunners").innerHTML=runnerTable([...rs].sort((a,b)=>b.km-a.km),true);
+  window._rs=rs;window._states=states;
+}
+
+function show(t){document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("on",b.dataset.t===t));
+  document.querySelectorAll("section").forEach(s=>s.classList.toggle("hide",s.id!=="t-"+t));}
+document.querySelector(".tabs").addEventListener("click",e=>{const b=e.target.closest(".tab");if(b){show(b.dataset.t);if(b.dataset.t==="admin")buildAdmin()}});
+document.getElementById("teamChips").addEventListener("click",e=>{const b=e.target.closest(".chip");if(b){curTeam=b.dataset.team;renderTeam(window._states,window._rs)}});
+document.getElementById("runnerSel").addEventListener("change",e=>{localStorage.setItem("kh_runner",e.target.value);renderRunner(window._rs)});
+document.body.addEventListener("click",e=>{const a=e.target.closest("[data-runner]");if(a){e.preventDefault();const sel=document.getElementById("runnerSel");sel.value=a.dataset.runner;localStorage.setItem("kh_runner",sel.value);renderRunner(window._rs);show("runner");scrollTo(0,0)}});
+
+document.getElementById("cpCards").innerHTML=CPS.map((c,i)=>{
+  const prev=i?CPS[i-1]:null, wk=Math.round(((cutTime(c)-(prev?cutTime(prev):START))/864e5)/7), per=(c.km-(prev?prev.km:0))/wk;
+  return `<div class="cp" style="--c:${c.c}"><div class="n">${c.n}</div><div class="t">${c.name}</div><div class="k">${fmt(c.km)} km</div><div class="d">कट-ऑफ़: ${c.label}</div><div class="note">${wk} हफ़्ते · ≈ ${fmt(per)} km/हफ़्ता</div></div>`}).join("");
+
+// ---- admin helper (open page with ?admin) ----
+if(/[?&]admin/.test(location.search)) document.getElementById("adminTab").classList.remove("hide");
+function buildAdmin(){
+  const last=DATA.updates[DATA.updates.length-1];
+  const ist=new Date(Date.now()+5.5*36e5).toISOString().slice(0,16);
+  document.getElementById("admAt").value=ist;
+  document.getElementById("admRows").innerHTML=TEAMS.map(t=>`<h3 style="color:${t.color};margin:14px 0 6px">${t.emoji} ${t.name}</h3>`+t.runners.map(r=>`<div style="display:grid;grid-template-columns:1fr 110px;gap:8px;margin-bottom:6px;align-items:center"><span>${esc(r[0])}</span><input type="number" step="0.1" min="0" data-adm="${esc(r[0])}" value="${kmAt(last,r[0])||""}" placeholder="0"></div>`).join("")).join("");
+}
+document.getElementById("admBuild").addEventListener("click",()=>{
+  const km={};document.querySelectorAll("[data-adm]").forEach(i=>km[i.dataset.adm]=Math.round((+i.value||0)*10)/10);
+  const at=document.getElementById("admAt").value+":00+05:30";
+  const out={note:DATA.note||"",updates:[...DATA.updates,{at,km}]};
+  const txt=JSON.stringify(out,null,1);document.getElementById("admOut").value=txt;
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type:"application/json"}));a.download="khardungla-data.json";a.click();
+});
+
+fetch("khardungla-data.json?ts="+Date.now()).then(r=>r.ok?r.json():{updates:[]}).catch(()=>({updates:[]})).then(d=>{
+  DATA=d||{updates:[]};DATA.updates=(DATA.updates||[]).filter(u=>u&&u.at).sort((a,b)=>new Date(a.at)-new Date(b.at));renderAll();});
+</script>
+</body>
+</html>
