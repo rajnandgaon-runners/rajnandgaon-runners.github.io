@@ -1,9 +1,10 @@
 name: Khardungla Strava update
 
+# Not scheduled: the Strava API needs a paid Strava subscription, which the club
+# admin account doesn't have. Updates run from the club leaderboard instead
+# (scripts/leaderboard_update.py). To switch on later, add the 3 STRAVA_* secrets
+# and restore:  schedule: [cron "30 5 * * *", cron "30 15 * * *"]
 on:
-  schedule:
-    - cron: "30 5 * * *"   # 11:00 AM IST
-    - cron: "30 15 * * *"  # 9:00 PM IST
   workflow_dispatch:
     inputs:
       baseline:

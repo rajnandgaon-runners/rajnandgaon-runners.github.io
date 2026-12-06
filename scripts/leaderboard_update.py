@@ -1,0 +1,100 @@
+#!/usr/bin/env python3
+"""Khardungla challenge: update khardungla-data.json from Strava club leaderboard snapshots.
+
+The club leaderboard (strava.com/clubs/rajnandgaonrunners/leaderboard) shows
+"This Week" and "Last Week" (Mon-Sun, runs only). The challenge starts on a
+Monday, so each runner's total = sum of finished weeks + this week.
+
+Usage: leaderboard_update.py SNAPSHOT.json
+SNAPSHOT = {"at": "2026-12-07T11:00+05:30",
+            "this_week": {"Strava name": km, ...},
+            "last_week": {"Strava name": km, ...}   # optional, freezes the previous week
+           }
+Strava display names are mapped to roster names via data/strava-names.json
+(exact) or a unique first-name + surname-initial match; leftovers are printed.
+"""
+import json, os, re, sys
+from datetime import datetime, timedelta
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+PAGE = os.path.join(ROOT, "khardungla.html")
+DATA = os.path.join(ROOT, "khardungla-data.json")
+WEEKS = os.path.join(ROOT, "data", "leaderboard-weeks.json")
+NAMES = os.path.join(ROOT, "data", "strava-names.json")
+START = datetime.fromisoformat("2026-12-07T00:00+05:30")
+
+
+def load(p, d):
+    try:
+        return json.load(open(p, encoding="utf-8"))
+    except FileNotFoundError:
+        return d
+
+
+def save(p, o):
+    with open(p, "w", encoding="utf-8") as f:
+        json.dump(o, f, ensure_ascii=False, indent=1); f.write("\n")
+
+
+def roster():
+    h = open(PAGE, encoding="utf-8").read()
+    return re.findall(r'\["([^"]+)",\d+', h[h.index("const TEAMS="):h.index("const GOAL=")])
+
+
+def words(s):
+    s = re.sub(r"(?i)\bdr\.?\s*", "", s)
+    return re.sub(r"[^a-z ]", " ", s.lower()).split()
+
+
+def match(strava, names, mapping):
+    if strava in mapping:
+        return mapping[strava]
+    w = words(strava)
+    if not w:
+        return None
+    exact = [n for n in names if words(n) == w[:len(words(n))]]
+    if len(exact) == 1:
+        return exact[0]
+    hits = [n for n in names if words(n)[0] == w[0] and
+            (len(words(n)) == 1 or len(w) == 1 or any(x[0] == y[0] for x in words(n)[1:] for y in w[1:]))]
+    return hits[0] if len(hits) == 1 else None
+
+
+def week_of(dt):
+    return (dt - timedelta(days=dt.weekday())).date().isoformat()
+
+
+def main(path):
+    snap = json.load(open(path, encoding="utf-8"))
+    at = datetime.fromisoformat(snap["at"])
+    names, mapping = roster(), load(NAMES, {})
+    weeks = load(WEEKS, {})
+    unknown = set()
+
+    def mapped(board):
+        out = {}
+        for s, km in board.items():
+            r = match(s, names, mapping)
+            if r:
+                out[r] = round(out.get(r, 0) + float(km), 2)
+            else:
+                unknown.add(s)
+        return out
+
+    this_w = week_of(at)
+    weeks[this_w] = mapped(snap.get("this_week", {}))
+    prev_w = week_of(at - timedelta(days=7))
+    if "last_week" in snap and datetime.fromisoformat(prev_w + "T00:00+05:30") >= START:
+        weeks[prev_w] = mapped(snap["last_week"])
+    total = {n: round(sum(w.get(n, 0) for k, w in weeks.items() if k >= START.date().isoformat()), 1) for n in names}
+
+    data = load(DATA, {"updates": []})
+    data["updates"].append({"at": snap["at"], "km": total})
+    save(DATA, data); save(WEEKS, weeks)
+    print(f"Update {snap['at']}: team-runner km total {sum(total.values()):.1f}, {sum(1 for v in total.values() if v)} runners with km")
+    if unknown:
+        print("Not in challenge / unmapped:", ", ".join(sorted(unknown)))
+
+
+if __name__ == "__main__":
+    main(sys.argv[1])
