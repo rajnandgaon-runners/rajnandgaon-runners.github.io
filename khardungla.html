@@ -60,6 +60,7 @@ td.r,th.r{text-align:right}
 svg text{font-family:Poppins,Hind,sans-serif}
 .empty{padding:14px;background:#fff7ed;border:1px dashed #fdba74;border-radius:12px;color:#9a3412;font-size:14px}
 .hide{display:none}
+.btnx{border:0;background:var(--ink);color:#fff;border-radius:12px;padding:10px 16px;font:inherit;font-weight:700;cursor:pointer}
 @media(max-width:560px){.row{grid-template-columns:1fr 70px}.row .mid{grid-column:1/3;order:3}}
 </style>
 </head>
@@ -125,6 +126,19 @@ svg text{font-family:Poppins,Hind,sans-serif}
 
   <!-- RULES -->
   <section id="t-weight" class="hide">
+    <div class="card hide" id="wSelf">
+      <h2>✍️ अपना वज़न दर्ज करें</h2>
+      <p class="muted" style="margin-top:-4px">आपका असली वज़न सिर्फ़ क्लब एडमिन देख सकते हैं। यहाँ सबको सिर्फ़ बदलाव (kg घटा/बढ़ा) दिखेगा।</p>
+      <div class="grid" style="grid-template-columns:1fr 1fr;gap:8px">
+        <select id="wsName" style="grid-column:1/3"></select>
+        <input id="wsMob" type="tel" inputmode="numeric" maxlength="10" placeholder="मोबाइल नंबर (10 अंक)">
+        <select id="wsG"><option value="">पुरुष / महिला</option><option value="M">पुरुष</option><option value="F">महिला</option></select>
+        <select id="wsCp"></select>
+        <input id="wsKg" type="number" step="0.1" min="25" max="200" inputmode="decimal" placeholder="वज़न (kg)">
+      </div>
+      <button class="btnx" id="wsSend" style="margin-top:10px;width:100%">✅ वज़न सेव करें</button>
+      <div id="wsMsg" class="note" style="margin-top:8px"></div>
+    </div>
     <div class="card">
       <h2>⚖️ टीमों का वज़न</h2>
       <p class="muted" style="margin-top:-4px">हर पड़ाव पर वज़न। बदलाव = शुरुआत से अब तक (सिर्फ़ उन रनरों का जिनके दोनों वज़न दर्ज हैं)। वज़न घटा = 🟢 सुधार।</p>
@@ -154,7 +168,7 @@ svg text{font-family:Poppins,Hind,sans-serif}
       <label class="muted">अपडेट का समय</label>
       <input type="datetime-local" id="admAt" style="margin-bottom:10px">
       <div id="admRows"></div>
-      <button class="tab on" id="admBuild" style="margin-top:12px">📄 फ़ाइल बनाएँ</button>
+      <button class="btnx" id="admBuild" style="margin-top:12px">📄 फ़ाइल बनाएँ</button>
       <textarea id="admOut" rows="6" style="margin-top:10px" readonly></textarea>
     </div>
     <div class="card">
@@ -162,7 +176,7 @@ svg text{font-family:Poppins,Hind,sans-serif}
       <p class="muted">पड़ाव चुनें, हर रनर का पुरुष/महिला और वज़न (kg) भरें। फिर "वज़न फ़ाइल बनाएँ" दबाएँ और बनी हुई सूची Claude को भेजें (या फ़ाइल अपलोड करें)।</p>
       <select id="wAdmCp" style="margin-bottom:10px"></select>
       <div id="wAdmRows"></div>
-      <button class="tab on" id="wAdmBuild" style="margin-top:12px">📄 वज़न फ़ाइल बनाएँ</button>
+      <button class="btnx" id="wAdmBuild" style="margin-top:12px">📄 वज़न फ़ाइल बनाएँ</button>
       <textarea id="wAdmOut" rows="6" style="margin-top:10px" readonly></textarea>
     </div>
   </section>
@@ -436,6 +450,33 @@ document.getElementById("wAdmBuild").addEventListener("click",()=>{
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type:"application/json"}));a.download="khardungla-weights.json";a.click();
 });
 fetch("khardungla-weights.json?ts="+Date.now()).then(r=>r.ok?r.json():null).catch(()=>null).then(d=>{if(d)W=Object.assign({runners:{}},d);renderWeight();if(window._rs)renderRunner(window._rs)});
+
+// ---- self-service weight entry (saved to the club's Google Sheet; only changes come back) ----
+const SHEET_URL="https://script.google.com/macros/s/AKfycbwiQ0twKqRzlUvwrXZllmcttLiq3h3dm2MbyrL2XapVdqSueGG3ydbutE7ipbP6A6Cy/exec";
+function defaultCp(){const d=new Date(),t=d.getTime(),D=s=>new Date(s+"T00:00:00+05:30").getTime();
+  return t<D("2026-12-21")?"start":t<D("2027-01-11")?"np":t<D("2027-01-25")?"kt":t<D("2027-02-08")?"sp":t<D("2027-03-01")?"mm":"leh"}
+(function(){const s=document.getElementById("wsName");
+  s.innerHTML='<option value="">अपना नाम चुनें</option>'+TEAMS.map(t=>`<optgroup label="${t.emoji} ${t.name}">`+t.runners.map(r=>`<option>${esc(r[0])}</option>`).join("")+"</optgroup>").join("");
+  document.getElementById("wsCp").innerHTML=WCP.map(([id,l])=>`<option value="${id}">${l}</option>`).join("");document.getElementById("wsCp").value=defaultCp();
+  try{const me=JSON.parse(localStorage.getItem("kh_wme")||"{}");if(me.name)s.value=me.name;if(me.mob)wsMob.value=me.mob;if(me.g)wsG.value=me.g;}catch(e){}
+  if(!s.value){const r=localStorage.getItem("kh_runner");if(r)s.value=r;}
+})();
+document.getElementById("wsSend").addEventListener("click",()=>{
+  const name=wsName.value,mob=wsMob.value.replace(/\D/g,""),g=wsG.value,cp=wsCp.value,kg=+wsKg.value,msg=document.getElementById("wsMsg");
+  if(!name||mob.length!==10||!g||!(kg>=25&&kg<=200)){msg.innerHTML='<span class="bad">नाम, 10 अंक का मोबाइल, पुरुष/महिला और सही वज़न (kg) भरें।</span>';return}
+  const team=(RUNNERS.find(r=>r.name===name)||{}).team;
+  const body=JSON.stringify({dataType:"khardungla_weight",name,mobile:mob,gender:g,checkpoint:cp,weight:Math.round(kg*10)/10,team:team?team.id:""});
+  msg.textContent="सेव हो रहा है…";
+  fetch(SHEET_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body}).then(()=>{
+    localStorage.setItem("kh_wme",JSON.stringify({name,mob,g}));wsKg.value="";
+    msg.innerHTML=`<span class="ok">✅ ${esc(name)}, ${WCP.find(x=>x[0]===cp)[1]} का वज़न सेव हो गया। बदलाव थोड़ी देर में दिखेगा।</span>`;
+    setTimeout(loadWeights,4000);
+  }).catch(()=>{msg.innerHTML='<span class="bad">सेव नहीं हुआ, इंटरनेट देखकर फिर कोशिश करें।</span>'});
+});
+function loadWeights(){
+  fetch(SHEET_URL+"?type=kh_weight_public&ts="+Date.now()).then(r=>r.json()).then(d=>{if(d&&d.status==="ok"&&d.runners){document.getElementById("wSelf").classList.remove("hide");W=Object.assign({runners:{}},d);renderWeight();if(window._rs)renderRunner(window._rs)}}).catch(()=>{});
+}
+loadWeights();
 </script>
 </body>
 </html>
