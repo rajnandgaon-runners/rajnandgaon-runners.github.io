@@ -8,8 +8,11 @@ Monday, so each runner's total = sum of finished weeks + this week.
 Usage: leaderboard_update.py SNAPSHOT.json
 SNAPSHOT = {"at": "2026-12-07T11:00+05:30",
             "this_week": {"Strava name": km, ...},
-            "last_week": {"Strava name": km, ...}   # optional, freezes the previous week
+            "last_week": {"Strava name": km, ...},  # optional, freezes the previous week
+            "extra": [{"who": "Strava name", "km": 4.2, "key": "unique id", "type": "Walk"}]
            }
+"extra" = walks and manual/treadmill entries (valid with photo) that the running
+leaderboard does not show. Each key is counted once (data/extra-ledger.json).
 Strava display names are mapped to roster names via data/strava-names.json
 (exact) or a unique first-name + surname-initial match; leftovers are printed.
 """
@@ -20,6 +23,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PAGE = os.path.join(ROOT, "khardungla.html")
 DATA = os.path.join(ROOT, "khardungla-data.json")
 WEEKS = os.path.join(ROOT, "data", "leaderboard-weeks.json")
+EXTRA = os.path.join(ROOT, "data", "extra-ledger.json")
 NAMES = os.path.join(ROOT, "data", "strava-names.json")
 START = datetime.fromisoformat("2026-12-07T00:00+05:30")
 
@@ -86,11 +90,20 @@ def main(path):
     prev_w = week_of(at - timedelta(days=7))
     if "last_week" in snap and datetime.fromisoformat(prev_w + "T00:00+05:30") >= START:
         weeks[prev_w] = mapped(snap["last_week"])
-    total = {n: round(sum(w.get(n, 0) for k, w in weeks.items() if k >= START.date().isoformat()), 1) for n in names}
+    extra = load(EXTRA, {})
+    for e in snap.get("extra", []):
+        if e["key"] in extra:
+            continue
+        r = match(e["who"], names, mapping)
+        if not r:
+            unknown.add(e["who"]); continue
+        extra[e["key"]] = {"runner": r, "km": round(float(e["km"]), 2), "type": e.get("type", "Walk"), "added": snap["at"]}
+    total = {n: round(sum(w.get(n, 0) for k, w in weeks.items() if k >= START.date().isoformat())
+                      + sum(x["km"] for x in extra.values() if x["runner"] == n), 1) for n in names}
 
     data = load(DATA, {"updates": []})
     data["updates"].append({"at": snap["at"], "km": total})
-    save(DATA, data); save(WEEKS, weeks)
+    save(DATA, data); save(WEEKS, weeks); save(EXTRA, extra)
     print(f"Update {snap['at']}: team-runner km total {sum(total.values()):.1f}, {sum(1 for v in total.values() if v)} runners with km")
     if unknown:
         print("Not in challenge / unmapped:", ", ".join(sorted(unknown)))
