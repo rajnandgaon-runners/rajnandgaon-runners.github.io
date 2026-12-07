@@ -19,8 +19,8 @@ h1{font-size:clamp(26px,6vw,44px);margin:4px 0 2px;line-height:1.1;font-weight:8
 .meta{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 14px}
 .pill{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:13px}
 .pill b{color:var(--acc)}
-.tabs{display:flex;gap:6px;overflow-x:auto;margin:6px 0 14px;position:sticky;top:0;background:var(--bg);padding:8px 0;z-index:5}
-.tab{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:8px 14px;font:inherit;font-weight:600;cursor:pointer;white-space:nowrap}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 14px;position:sticky;top:0;background:var(--bg);padding:8px 0;z-index:5}
+.tab{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:7px 11px;font:inherit;font-weight:600;cursor:pointer;white-space:nowrap}
 .tab.on{background:var(--ink);color:#fff;border-color:var(--ink)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
 .card h2{margin:0 0 10px;font-size:19px}
@@ -78,9 +78,9 @@ svg text{font-family:Poppins,Hind,sans-serif}
 
   <div class="tabs">
     <button class="tab on" data-t="live">📍 लाइव स्थिति</button>
+    <button class="tab" data-t="weight">⚖️ वज़न</button>
     <button class="tab" data-t="team">👥 टीम</button>
     <button class="tab" data-t="runner">🏃 रनर</button>
-    <button class="tab" data-t="weight">⚖️ वज़न</button>
     <button class="tab" data-t="rules">📜 नियम और पड़ाव</button>
     <button class="tab hide" data-t="admin" id="adminTab">🔧 अपडेट</button>
   </div>
@@ -402,6 +402,7 @@ document.getElementById("admBuild").addEventListener("click",()=>{
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type:"application/json"}));a.download="khardungla-data.json";a.click();
 });
 
+if(location.hash==="#weight")setTimeout(()=>show("weight"),0);
 fetch("khardungla-data.json?ts="+Date.now()).then(r=>r.ok?r.json():{updates:[]}).catch(()=>({updates:[]})).then(d=>{
   DATA=d||{updates:[]};DATA.updates=(DATA.updates||[]).filter(u=>u&&u.at).sort((a,b)=>new Date(a.at)-new Date(b.at));renderAll();});
 
