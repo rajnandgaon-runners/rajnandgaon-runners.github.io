@@ -79,6 +79,7 @@ svg text{font-family:Poppins,Hind,sans-serif}
     <button class="tab on" data-t="live">📍 लाइव स्थिति</button>
     <button class="tab" data-t="team">👥 टीम</button>
     <button class="tab" data-t="runner">🏃 रनर</button>
+    <button class="tab" data-t="weight">⚖️ वज़न</button>
     <button class="tab" data-t="rules">📜 नियम और पड़ाव</button>
     <button class="tab hide" data-t="admin" id="adminTab">🔧 अपडेट</button>
   </div>
@@ -123,6 +124,16 @@ svg text{font-family:Poppins,Hind,sans-serif}
   </section>
 
   <!-- RULES -->
+  <section id="t-weight" class="hide">
+    <div class="card">
+      <h2>⚖️ टीमों का वज़न</h2>
+      <p class="muted" style="margin-top:-4px">हर पड़ाव पर वज़न। बदलाव = शुरुआत से अब तक (सिर्फ़ उन रनरों का जिनके दोनों वज़न दर्ज हैं)। वज़न घटा = 🟢 सुधार।</p>
+      <div id="wTeams"></div>
+    </div>
+    <div class="teamchips" id="wChips"></div>
+    <div class="card" id="wRunners"></div>
+  </section>
+
   <section id="t-rules" class="hide">
     <div class="grid g5" id="cpCards" style="margin-bottom:14px"></div>
     <div class="grid g2">
@@ -145,6 +156,14 @@ svg text{font-family:Poppins,Hind,sans-serif}
       <div id="admRows"></div>
       <button class="tab on" id="admBuild" style="margin-top:12px">📄 फ़ाइल बनाएँ</button>
       <textarea id="admOut" rows="6" style="margin-top:10px" readonly></textarea>
+    </div>
+    <div class="card">
+      <h2>⚖️ वज़न दर्ज करें</h2>
+      <p class="muted">पड़ाव चुनें, हर रनर का पुरुष/महिला और वज़न (kg) भरें। फिर "वज़न फ़ाइल बनाएँ" दबाएँ और बनी हुई सूची Claude को भेजें (या फ़ाइल अपलोड करें)।</p>
+      <select id="wAdmCp" style="margin-bottom:10px"></select>
+      <div id="wAdmRows"></div>
+      <button class="tab on" id="wAdmBuild" style="margin-top:12px">📄 वज़न फ़ाइल बनाएँ</button>
+      <textarea id="wAdmOut" rows="6" style="margin-top:10px" readonly></textarea>
     </div>
   </section>
 
@@ -321,7 +340,8 @@ function renderRunner(rs){
    <div class="stat"><div class="l">न्यूनतम टारगेट</div><div class="v">${r.target} km</div></div>
    <div class="stat"><div class="l">टीम में स्थान</div><div class="v">#${r.trank} / ${r.team.runners.length}</div></div>
    <div class="stat"><div class="l">सभी ${RUNNERS.length} में</div><div class="v">#${r.rank}</div></div>
-   <div class="stat"><div class="l">टीम के km में हिस्सा</div><div class="v">${fmt1(share)}%</div></div></div>
+   <div class="stat"><div class="l">टीम के km में हिस्सा</div><div class="v">${fmt1(share)}%</div></div>
+   ${typeof wChange==="function"&&wChange(r.name)?`<div class="stat"><div class="l">वज़न बदलाव</div><div class="v" style="font-size:18px">${trend(wChange(r.name).kg)}</div></div>`:""}</div>
    <div class="bar"><i style="width:${p}%"></i></div>
    <div class="note" style="margin-top:6px">${r.km>=r.target?'<span class="ok">🏅 टारगेट पूरा! मेडल पक्का।</span>':`टारगेट का ${fmt1(p)}% · ${fmt1(need)} km बाकी${dl>0?` · ≈ ${fmt1(need/Math.max(dl/7,1/7))} km/हफ़्ता`:""}`}</div></div>`;
 }
@@ -343,7 +363,7 @@ function renderAll(){
 
 function show(t){document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("on",b.dataset.t===t));
   document.querySelectorAll("section").forEach(s=>s.classList.toggle("hide",s.id!=="t-"+t));}
-document.querySelector(".tabs").addEventListener("click",e=>{const b=e.target.closest(".tab");if(b){show(b.dataset.t);if(b.dataset.t==="admin")buildAdmin()}});
+document.querySelector(".tabs").addEventListener("click",e=>{const b=e.target.closest(".tab");if(b){show(b.dataset.t);if(b.dataset.t==="admin"){buildAdmin();buildWAdmin()}}});
 document.getElementById("teamChips").addEventListener("click",e=>{const b=e.target.closest(".chip");if(b){curTeam=b.dataset.team;renderTeam(window._states,window._rs)}});
 document.getElementById("runnerSel").addEventListener("change",e=>{localStorage.setItem("kh_runner",e.target.value);renderRunner(window._rs)});
 document.body.addEventListener("click",e=>{const a=e.target.closest("[data-runner]");if(a){e.preventDefault();const sel=document.getElementById("runnerSel");sel.value=a.dataset.runner;localStorage.setItem("kh_runner",sel.value);renderRunner(window._rs);show("runner");scrollTo(0,0)}});
@@ -370,6 +390,57 @@ document.getElementById("admBuild").addEventListener("click",()=>{
 
 fetch("khardungla-data.json?ts="+Date.now()).then(r=>r.ok?r.json():{updates:[]}).catch(()=>({updates:[]})).then(d=>{
   DATA=d||{updates:[]};DATA.updates=(DATA.updates||[]).filter(u=>u&&u.at).sort((a,b)=>new Date(a.at)-new Date(b.at));renderAll();});
+
+// ---- वज़न (weight) ----
+const WCP=[["start","शुरुआत"],["np","नॉर्थ पुल्लू"],["kt","खारदुंगला टॉप"],["sp","साउथ पुल्लू"],["mm","मेंडक मोड़"],["leh","लेह"]];
+let W={runners:{},showExact:false}; let wTeam=TEAMS[0].id;
+const ADMIN=/[?&]admin/.test(location.search);
+const wOf=n=>(W.runners[n]||{});
+function wLatest(n){const w=wOf(n).w||{};let k=null;WCP.forEach(([id])=>{if(w[id]>0)k=id});return k?{cp:k,kg:+w[k]}:null}
+function wChange(n){const w=wOf(n).w||{},l=wLatest(n);if(!(w.start>0)||!l||l.cp==="start")return null;return {kg:l.kg-w.start,pct:(l.kg-w.start)/w.start*100,cp:l.cp}}
+const sign=x=>(x>0?"+":"")+fmt1(x);
+const trend=d=>d==null?'<span class="muted">—</span>':d<-0.05?`<span class="ok">🟢 ${sign(d)} kg</span>`:d>0.05?`<span class="bad">🔺 ${sign(d)} kg</span>`:`<span class="muted">➖ ${sign(d)} kg</span>`;
+const showExact=()=>W.showExact||ADMIN;
+function teamW(t){
+  const rs=t.runners.map(r=>r[0]);const lat=rs.map(wLatest).filter(Boolean);
+  const ch=rs.map(wChange).filter(Boolean);const both=rs.filter(n=>wChange(n));
+  const startSum=both.reduce((s,n)=>s+(+wOf(n).w.start),0);
+  const m=rs.filter(n=>wOf(n).g==="M").length,f=rs.filter(n=>wOf(n).g==="F").length;
+  return {n:lat.length,total:lat.reduce((s,x)=>s+x.kg,0),avg:lat.length?lat.reduce((s,x)=>s+x.kg,0)/lat.length:0,
+    dKg:ch.reduce((s,x)=>s+x.kg,0),dAvg:ch.length?ch.reduce((s,x)=>s+x.kg,0)/ch.length:null,dPct:startSum?ch.reduce((s,x)=>s+x.kg,0)/startSum*100:null,nCh:ch.length,m,f,size:rs.length};
+}
+function renderWeight(){
+  const any=Object.keys(W.runners).length>0;
+  const tw=TEAMS.map(t=>({t,s:teamW(t)}));
+  document.getElementById("wTeams").innerHTML=!any?'<div class="empty">अभी कोई वज़न दर्ज नहीं हुआ। शुरुआती वज़न आते ही यहाँ दिखेगा।</div>':
+   `<table><tr><th>टीम</th><th class="r">दर्ज</th><th class="r">कुल वज़न</th><th class="r">औसत</th><th class="r">औसत बदलाव</th><th>स्थिति</th></tr>`+
+   [...tw].sort((a,b)=>(a.s.dPct??99)-(b.s.dPct??99)).map(({t,s})=>`<tr><td style="color:${t.color};font-weight:700">${t.emoji} ${t.name}<div class="note">👨 ${s.m} · 👩 ${s.f}</div></td><td class="r">${s.n}/${s.size}</td><td class="r">${s.n?fmt(s.total)+" kg":"—"}</td><td class="r">${s.n?fmt1(s.avg)+" kg":"—"}</td><td class="r">${s.dAvg==null?"—":sign(s.dAvg)+" kg<div class='note'>"+sign(s.dPct)+"%</div>"}</td><td>${s.dAvg==null?'<span class="muted">—</span>':s.dAvg<-0.05?'<span class="ok">🟢 सुधार</span>':s.dAvg>0.05?'<span class="bad">🔺 बढ़ा</span>':'<span class="muted">➖ बराबर</span>'}</td></tr>`).join("")+`</table><div class="note">कुल बदलाव: ${tw.map(({t,s})=>`${t.name} ${s.nCh?sign(s.dKg)+" kg":"—"}`).join(" · ")}</div>`;
+  document.getElementById("wChips").innerHTML=TEAMS.map(t=>`<button class="chip${t.id===wTeam?" on":""}" style="--c:${t.color}" data-wteam="${t.id}">${t.emoji} ${t.name}</button>`).join("");
+  const t=TEAMS.find(x=>x.id===wTeam);
+  const head=WCP.map(([id,l])=>`<th class="r">${l}</th>`).join("");
+  const rows=t.runners.map(([n])=>{const o=wOf(n),w=o.w||{},c=wChange(n);
+    const cells=WCP.map(([id],i)=>{const v=w[id];if(!(v>0))return '<td class="r muted">—</td>';
+      if(showExact())return `<td class="r">${fmt1(v)}</td>`;
+      return `<td class="r">${id==="start"?"✓":(w.start>0?sign(v-w.start):"✓")}</td>`}).join("");
+    return {n,c,html:`<tr><td>${esc(n)} <span class="muted">${o.g==="F"?"👩":o.g==="M"?"👨":""}</span></td>${cells}<td>${trend(c&&c.kg)}${c?`<div class="note">${sign(c.pct)}%</div>`:""}</td></tr>`}});
+  rows.sort((a,b)=>(a.c?a.c.pct:99)-(b.c?b.c.pct:99));
+  document.getElementById("wRunners").innerHTML=`<h2 style="color:${t.color}">${t.emoji} टीम ${t.name} · रनर</h2><p class="muted" style="margin-top:-6px">${showExact()?"वज़न kg में":"शुरुआत से बदलाव (kg)। निजता के लिए असली वज़न नहीं दिखाया जाता।"}</p><div style="overflow-x:auto"><table><tr><th>रनर</th>${head}<th>बदलाव</th></tr>${rows.map(r=>r.html).join("")}</table></div>`;
+}
+document.getElementById("wChips").addEventListener("click",e=>{const b=e.target.closest("[data-wteam]");if(b){wTeam=b.dataset.wteam;renderWeight()}});
+function buildWAdmin(){
+  const sel=document.getElementById("wAdmCp");if(!sel.options.length)sel.innerHTML=WCP.map(([id,l])=>`<option value="${id}">${l}</option>`).join("");
+  const cp=sel.value;
+  document.getElementById("wAdmRows").innerHTML=TEAMS.map(t=>`<h3 style="color:${t.color};margin:14px 0 6px">${t.emoji} ${t.name}</h3>`+t.runners.map(([n])=>{const o=wOf(n);return `<div style="display:grid;grid-template-columns:1fr 90px 100px;gap:8px;margin-bottom:6px;align-items:center"><span>${esc(n)}</span><select data-wg="${esc(n)}"><option value="">—</option><option value="M"${o.g==="M"?" selected":""}>पुरुष</option><option value="F"${o.g==="F"?" selected":""}>महिला</option></select><input type="number" step="0.1" min="20" max="200" data-wk="${esc(n)}" value="${(o.w||{})[cp]||""}" placeholder="kg"></div>`}).join("")).join("");
+}
+document.getElementById("wAdmCp").addEventListener("change",buildWAdmin);
+document.getElementById("wAdmBuild").addEventListener("click",()=>{
+  const cp=document.getElementById("wAdmCp").value;const out=JSON.parse(JSON.stringify(W));out.runners=out.runners||{};
+  document.querySelectorAll("[data-wg]").forEach(s=>{const n=s.dataset.wg;const k=+document.querySelector(`[data-wk="${CSS.escape(n)}"]`).value;
+    if(!s.value&&!k)return;const o=out.runners[n]=out.runners[n]||{w:{}};if(s.value)o.g=s.value;o.w=o.w||{};if(k>0)o.w[cp]=Math.round(k*10)/10;});
+  const txt=JSON.stringify(out,null,1);document.getElementById("wAdmOut").value=txt;
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type:"application/json"}));a.download="khardungla-weights.json";a.click();
+});
+fetch("khardungla-weights.json?ts="+Date.now()).then(r=>r.ok?r.json():null).catch(()=>null).then(d=>{if(d)W=Object.assign({runners:{}},d);renderWeight();if(window._rs)renderRunner(window._rs)});
 </script>
 </body>
 </html>

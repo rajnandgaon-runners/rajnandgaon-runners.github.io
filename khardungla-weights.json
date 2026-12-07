@@ -1,0 +1,5 @@
+{
+ "note": "runners: नाम -> {g: 'M' या 'F', w: {start, np, kt, sp, mm, leh: वज़न kg}}. 'start' = 7 दिसंबर के आसपास का वज़न.",
+ "showExact": false,
+ "runners": {}
+}
