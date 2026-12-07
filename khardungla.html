@@ -396,18 +396,14 @@ const WCP=[["start","शुरुआत"],["np","नॉर्थ पुल्ल
 let W={runners:{},showExact:false}; let wTeam=TEAMS[0].id;
 const ADMIN=/[?&]admin/.test(location.search);
 const wOf=n=>(W.runners[n]||{});
-function wLatest(n){const w=wOf(n).w||{};let k=null;WCP.forEach(([id])=>{if(w[id]>0)k=id});return k?{cp:k,kg:+w[k]}:null}
-function wChange(n){const w=wOf(n).w||{},l=wLatest(n);if(!(w.start>0)||!l||l.cp==="start")return null;return {kg:l.kg-w.start,pct:(l.kg-w.start)/w.start*100,cp:l.cp}}
+function wChange(n){const d=wOf(n).d||{};let k=null;WCP.slice(1).forEach(([id])=>{if(d[id]!=null)k=id});return k?{kg:+d[k],pct:+((wOf(n).p||{})[k]||0),cp:k}:null}
 const sign=x=>(x>0?"+":"")+fmt1(x);
 const trend=d=>d==null?'<span class="muted">—</span>':d<-0.05?`<span class="ok">🟢 ${sign(d)} kg</span>`:d>0.05?`<span class="bad">🔺 ${sign(d)} kg</span>`:`<span class="muted">➖ ${sign(d)} kg</span>`;
-const showExact=()=>W.showExact||ADMIN;
 function teamW(t){
-  const rs=t.runners.map(r=>r[0]);const lat=rs.map(wLatest).filter(Boolean);
-  const ch=rs.map(wChange).filter(Boolean);const both=rs.filter(n=>wChange(n));
-  const startSum=both.reduce((s,n)=>s+(+wOf(n).w.start),0);
+  const rs=t.runners.map(r=>r[0]);const T=(W.teams||{})[t.id]||{};
+  const ch=rs.map(wChange).filter(Boolean);
   const m=rs.filter(n=>wOf(n).g==="M").length,f=rs.filter(n=>wOf(n).g==="F").length;
-  return {n:lat.length,total:lat.reduce((s,x)=>s+x.kg,0),avg:lat.length?lat.reduce((s,x)=>s+x.kg,0)/lat.length:0,
-    dKg:ch.reduce((s,x)=>s+x.kg,0),dAvg:ch.length?ch.reduce((s,x)=>s+x.kg,0)/ch.length:null,dPct:startSum?ch.reduce((s,x)=>s+x.kg,0)/startSum*100:null,nCh:ch.length,m,f,size:rs.length};
+  return {n:T.n||0,total:T.total||0,avg:T.avg||0,dKg:ch.reduce((s,x)=>s+x.kg,0),dAvg:ch.length?ch.reduce((s,x)=>s+x.kg,0)/ch.length:null,dPct:T.dPct??null,nCh:ch.length,m,f,size:rs.length};
 }
 function renderWeight(){
   const any=Object.keys(W.runners).length>0;
@@ -418,25 +414,24 @@ function renderWeight(){
   document.getElementById("wChips").innerHTML=TEAMS.map(t=>`<button class="chip${t.id===wTeam?" on":""}" style="--c:${t.color}" data-wteam="${t.id}">${t.emoji} ${t.name}</button>`).join("");
   const t=TEAMS.find(x=>x.id===wTeam);
   const head=WCP.map(([id,l])=>`<th class="r">${l}</th>`).join("");
-  const rows=t.runners.map(([n])=>{const o=wOf(n),w=o.w||{},c=wChange(n);
-    const cells=WCP.map(([id],i)=>{const v=w[id];if(!(v>0))return '<td class="r muted">—</td>';
-      if(showExact())return `<td class="r">${fmt1(v)}</td>`;
-      return `<td class="r">${id==="start"?"✓":(w.start>0?sign(v-w.start):"✓")}</td>`}).join("");
+  const rows=t.runners.map(([n])=>{const o=wOf(n),d=o.d||{},c=wChange(n);
+    const cells=WCP.map(([id])=>id==="start"?`<td class="r">${o.s?"✓":'<span class="muted">—</span>'}</td>`:(d[id]==null?'<td class="r muted">—</td>':`<td class="r">${sign(d[id])}</td>`)).join("");
     return {n,c,html:`<tr><td>${esc(n)} <span class="muted">${o.g==="F"?"👩":o.g==="M"?"👨":""}</span></td>${cells}<td>${trend(c&&c.kg)}${c?`<div class="note">${sign(c.pct)}%</div>`:""}</td></tr>`}});
   rows.sort((a,b)=>(a.c?a.c.pct:99)-(b.c?b.c.pct:99));
-  document.getElementById("wRunners").innerHTML=`<h2 style="color:${t.color}">${t.emoji} टीम ${t.name} · रनर</h2><p class="muted" style="margin-top:-6px">${showExact()?"वज़न kg में":"शुरुआत से बदलाव (kg)। निजता के लिए असली वज़न नहीं दिखाया जाता।"}</p><div style="overflow-x:auto"><table><tr><th>रनर</th>${head}<th>बदलाव</th></tr>${rows.map(r=>r.html).join("")}</table></div>`;
+  document.getElementById("wRunners").innerHTML=`<h2 style="color:${t.color}">${t.emoji} टीम ${t.name} · रनर</h2><p class="muted" style="margin-top:-6px">शुरुआत से बदलाव (kg)। निजता के लिए असली वज़न नहीं दिखाया जाता।</p><div style="overflow-x:auto"><table><tr><th>रनर</th>${head}<th>बदलाव</th></tr>${rows.map(r=>r.html).join("")}</table></div>`;
 }
 document.getElementById("wChips").addEventListener("click",e=>{const b=e.target.closest("[data-wteam]");if(b){wTeam=b.dataset.wteam;renderWeight()}});
 function buildWAdmin(){
   const sel=document.getElementById("wAdmCp");if(!sel.options.length)sel.innerHTML=WCP.map(([id,l])=>`<option value="${id}">${l}</option>`).join("");
   const cp=sel.value;
-  document.getElementById("wAdmRows").innerHTML=TEAMS.map(t=>`<h3 style="color:${t.color};margin:14px 0 6px">${t.emoji} ${t.name}</h3>`+t.runners.map(([n])=>{const o=wOf(n);return `<div style="display:grid;grid-template-columns:1fr 90px 100px;gap:8px;margin-bottom:6px;align-items:center"><span>${esc(n)}</span><select data-wg="${esc(n)}"><option value="">—</option><option value="M"${o.g==="M"?" selected":""}>पुरुष</option><option value="F"${o.g==="F"?" selected":""}>महिला</option></select><input type="number" step="0.1" min="20" max="200" data-wk="${esc(n)}" value="${(o.w||{})[cp]||""}" placeholder="kg"></div>`}).join("")).join("");
+  document.getElementById("wAdmRows").innerHTML=TEAMS.map(t=>`<h3 style="color:${t.color};margin:14px 0 6px">${t.emoji} ${t.name}</h3>`+t.runners.map(([n])=>{const o=wOf(n);return `<div style="display:grid;grid-template-columns:1fr 90px 100px;gap:8px;margin-bottom:6px;align-items:center"><span>${esc(n)}</span><select data-wg="${esc(n)}"><option value="">—</option><option value="M"${o.g==="M"?" selected":""}>पुरुष</option><option value="F"${o.g==="F"?" selected":""}>महिला</option></select><input type="number" step="0.1" min="20" max="200" data-wk="${esc(n)}" value="" placeholder="kg"></div>`}).join("")).join("");
 }
 document.getElementById("wAdmCp").addEventListener("change",buildWAdmin);
 document.getElementById("wAdmBuild").addEventListener("click",()=>{
-  const cp=document.getElementById("wAdmCp").value;const out=JSON.parse(JSON.stringify(W));out.runners=out.runners||{};
+  const cp=document.getElementById("wAdmCp").value;const out={runners:{}};
   document.querySelectorAll("[data-wg]").forEach(s=>{const n=s.dataset.wg;const k=+document.querySelector(`[data-wk="${CSS.escape(n)}"]`).value;
     if(!s.value&&!k)return;const o=out.runners[n]=out.runners[n]||{w:{}};if(s.value)o.g=s.value;o.w=o.w||{};if(k>0)o.w[cp]=Math.round(k*10)/10;});
+  out.checkpoint=cp; out.note="यह सूची Claude को भेजें; असली वज़न साइट पर प्रकाशित नहीं होते।";
   const txt=JSON.stringify(out,null,1);document.getElementById("wAdmOut").value=txt;
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type:"application/json"}));a.download="khardungla-weights.json";a.click();
 });

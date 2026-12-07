@@ -1,5 +1,29 @@
 {
- "note": "runners: नाम -> {g: 'M' या 'F', w: {start, np, kt, sp, mm, leh: वज़न kg}}. 'start' = 7 दिसंबर के आसपास का वज़न.",
- "showExact": false,
- "runners": {}
+ "runners": {},
+ "teams": {
+  "pg": {
+   "n": 0,
+   "total": 0,
+   "avg": 0,
+   "dPct": null
+  },
+  "nb": {
+   "n": 0,
+   "total": 0,
+   "avg": 0,
+   "dPct": null
+  },
+  "zk": {
+   "n": 0,
+   "total": 0,
+   "avg": 0,
+   "dPct": null
+  },
+  "sd": {
+   "n": 0,
+   "total": 0,
+   "avg": 0,
+   "dPct": null
+  }
+ }
 }
