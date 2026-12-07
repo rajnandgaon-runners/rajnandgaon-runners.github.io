@@ -62,6 +62,7 @@ svg text{font-family:Poppins,Hind,sans-serif}
 .hide{display:none}
 .btnx{border:0;background:var(--ink);color:#fff;border-radius:12px;padding:10px 16px;font:inherit;font-weight:700;cursor:pointer}
 @media(max-width:560px){.row{grid-template-columns:1fr 70px}.row .mid{grid-column:1/3;order:3}}
+button:disabled{opacity:.5;cursor:wait}
 </style>
 </head>
 <body>
@@ -465,14 +466,17 @@ function defaultCp(){const d=new Date(),t=d.getTime(),D=s=>new Date(s+"T00:00:00
 document.getElementById("wsSend").addEventListener("click",()=>{
   const name=wsName.value,mob=wsMob.value.replace(/\D/g,""),g=wsG.value,cp=wsCp.value,kg=+wsKg.value,msg=document.getElementById("wsMsg");
   if(!name||mob.length!==10||!g||!(kg>=25&&kg<=200)){msg.innerHTML='<span class="bad">नाम, 10 अंक का मोबाइल, पुरुष/महिला और सही वज़न (kg) भरें।</span>';return}
+  const ix=id=>WCP.findIndex(x=>x[0]===id);
+  if(ix(cp)>ix(defaultCp())){msg.innerHTML=`<span class="bad">${WCP.find(x=>x[0]===cp)[1]} का वज़न अभी नहीं भर सकते। अभी "${WCP.find(x=>x[0]===defaultCp())[1]}" चुनें।</span>`;return}
+  const btn=document.getElementById("wsSend");if(btn.disabled)return;btn.disabled=true;
   const team=(RUNNERS.find(r=>r.name===name)||{}).team;
   const body=JSON.stringify({dataType:"khardungla_weight",name,mobile:mob,gender:g,checkpoint:cp,weight:Math.round(kg*10)/10,team:team?team.id:""});
   msg.textContent="सेव हो रहा है…";
   fetch(SHEET_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body}).then(()=>{
     localStorage.setItem("kh_wme",JSON.stringify({name,mob,g}));wsKg.value="";
     msg.innerHTML=`<span class="ok">✅ ${esc(name)}, ${WCP.find(x=>x[0]===cp)[1]} का वज़न सेव हो गया। बदलाव थोड़ी देर में दिखेगा।</span>`;
-    setTimeout(loadWeights,4000);
-  }).catch(()=>{msg.innerHTML='<span class="bad">सेव नहीं हुआ, इंटरनेट देखकर फिर कोशिश करें।</span>'});
+    setTimeout(loadWeights,4000);setTimeout(()=>{btn.disabled=false},8000);
+  }).catch(()=>{btn.disabled=false;msg.innerHTML='<span class="bad">सेव नहीं हुआ, इंटरनेट देखकर फिर कोशिश करें।</span>'});
 });
 function loadWeights(){
   fetch(SHEET_URL+"?type=kh_weight_public&ts="+Date.now()).then(r=>r.json()).then(d=>{if(d&&d.status==="ok"&&d.runners){document.getElementById("wSelf").classList.remove("hide");W=Object.assign({runners:{}},d);renderWeight();if(window._rs)renderRunner(window._rs)}}).catch(()=>{});
