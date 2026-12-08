@@ -1,0 +1,42 @@
+#!/usr/bin/env python3
+"""Build khardungla-activities.json (per-runner activity log) for the Runner tab.
+
+Usage: activity_log.py [FEED.txt]
+FEED.txt lines: id|strava name|MM-DD HH:MM (IST)|km|type ('' = Run), taken from the
+Strava club feed. New lines are merged into data/activity-feed.json (by id).
+Manual/walk entries from data/extra-ledger.json are added too.
+Output: {"runners": {roster name: [[ "MM-DD HH:MM", km, type, id ]...]}} newest first.
+"""
+import json, os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from leaderboard_update import ROOT, load, save, roster, match, NAMES, EXTRA
+
+FEED = os.path.join(ROOT, "data", "activity-feed.json")
+OUT = os.path.join(ROOT, "khardungla-activities.json")
+
+
+def main(path=None):
+    feed = load(FEED, {})
+    if path:
+        for line in open(path, encoding="utf-8"):
+            p = line.rstrip("\n").split("|")
+            if len(p) >= 4 and p[0].strip():
+                feed[p[0]] = {"who": p[1], "t": p[2], "km": float(p[3] or 0), "type": p[4] if len(p) > 4 else ""}
+        save(FEED, feed)
+    names, mapping = roster(), load(NAMES, {})
+    out, unknown = {}, set()
+    for i, a in feed.items():
+        r = match(a["who"], names, mapping)
+        if not r:
+            unknown.add(a["who"]); continue
+        out.setdefault(r, []).append([a["t"], round(a["km"], 2), a["type"] or "Run", i])
+    for k, x in load(EXTRA, {}).items():
+        out.setdefault(x["runner"], []).append([x.get("date") or x["added"][5:16].replace("T", " "), x["km"], x.get("type", "Walk"), ""])
+    for v in out.values():
+        v.sort(key=lambda e: e[0], reverse=True)
+    save(OUT, {"runners": out})
+    print(f"{sum(len(v) for v in out.values())} activities for {len(out)} runners; unmapped: {', '.join(sorted(unknown)) or '-'}")
+
+
+if __name__ == "__main__":
+    main(sys.argv[1] if len(sys.argv) > 1 else None)

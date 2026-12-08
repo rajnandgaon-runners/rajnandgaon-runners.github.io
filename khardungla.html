@@ -118,6 +118,7 @@ button:disabled{opacity:.5;cursor:wait}
       <label class="muted" for="runnerSel">रनर चुनें</label>
       <select id="runnerSel"></select>
       <div id="runnerDetail" style="margin-top:12px"></div>
+      <div id="runnerLog" style="margin-top:14px"></div>
     </div>
     <div class="card">
       <h2>📋 सभी रनर</h2>
@@ -359,7 +360,20 @@ function renderRunner(rs){
    ${typeof wChange==="function"&&wChange(r.name)?`<div class="stat"><div class="l">वज़न बदलाव</div><div class="v" style="font-size:18px">${trend(wChange(r.name).kg)}</div></div>`:""}</div>
    <div class="bar"><i style="width:${p}%"></i></div>
    <div class="note" style="margin-top:6px">${r.km>=r.target?'<span class="ok">🏅 टारगेट पूरा! मेडल पक्का।</span>':`टारगेट का ${fmt1(p)}% · ${fmt1(need)} km बाकी${dl>0?` · ≈ ${fmt1(need/Math.max(dl/7,1/7))} km/हफ़्ता`:""}`}</div></div>`;
+  renderLog(r);
 }
+let ACTS=null;
+fetch("khardungla-activities.json?ts="+Date.now()).then(r=>r.ok?r.json():{runners:{}}).catch(()=>({runners:{}})).then(d=>{ACTS=d.runners||{};const s=document.getElementById("runnerSel");if(s&&s.value&&window._rs)renderRunner(window._rs)});
+const MON=["जन॰","फ़र॰","मार्च","अप्रैल","मई","जून","जुल॰","अग॰","सित॰","अक्टू॰","नव॰","दिस॰"];
+function logDate(t){const[m,dd]=t.slice(0,5).split("-");return `${+dd} ${MON[+m-1]}`+(t.length>6?` · ${t.slice(6)}`:"")}
+function renderLog(r){const el=document.getElementById("runnerLog");if(!el)return;
+  if(ACTS===null){el.innerHTML="";return}
+  const L=ACTS[r.name]||[];const tot=L.reduce((s,a)=>s+a[1],0);
+  const ic=t=>/walk/i.test(t)?"🚶":/manual|treadmill/i.test(t)?"✍️":"🏃";
+  el.innerHTML=`<h3 style="margin:0 0 6px">📒 एक्टिविटी लॉग <span class="muted" style="font-size:13px;font-weight:400">(${L.length} एक्टिविटी · ${fmt1(tot)} km)</span></h3>`+
+   (L.length?`<div style="border:1px solid #ebe3d8;border-radius:12px;overflow:hidden">`+L.map(a=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border-bottom:1px solid #f1ebe3;font-size:15px"><span>${ic(a[2])} ${logDate(a[0])} <span class="muted" style="font-size:12px">${/^Run$/.test(a[2])?"":esc(a[2])}</span></span><span><b style="color:${r.team.color}">${fmt1(a[1])} km</b>${a[3]?` <a href="https://www.strava.com/activities/${a[3]}" target="_blank" rel="noopener" style="font-size:12px;margin-left:6px">Strava ↗</a>`:""}</span></div>`).join("")+`</div>`
+   :`<div class="empty">अभी कोई एक्टिविटी नहीं मिली। Strava पर RAJNANDGAON RUNNERS क्लब जॉइन करें और visibility "Everyone" रखें।</div>`)+
+   `<div class="note muted" style="margin-top:6px;font-size:12px">लॉग Strava क्लब फ़ीड से (Everyone visibility वाली एक्टिविटी) + मैनुअल/वॉक एंट्री। कुल km क्लब लीडरबोर्ड से गिने जाते हैं, इसलिए दोनों में थोड़ा फ़र्क हो सकता है।</div>`}
 
 function renderAll(){
   document.querySelectorAll(".goalTxt").forEach(e=>e.textContent=fmt(GOAL));document.querySelectorAll(".nRun").forEach(e=>e.textContent=RUNNERS.length);
