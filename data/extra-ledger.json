@@ -1,9 +1,51 @@
 {
- "manual-vinod-pawar-2026-12-07": {
+ "act-21274185188": {
+  "runner": "Jasvinder Singh",
+  "km": 3.09,
+  "type": "Walk",
+  "added": "2026-12-08T21:40+05:30",
+  "date": "12-08 19:50"
+ },
+ "act-21274668804": {
   "runner": "Vinod Pawar",
+  "km": 2.3,
+  "type": "Walk",
+  "added": "2026-12-08T21:40+05:30",
+  "date": "12-08 20:45"
+ },
+ "act-21273587906": {
+  "runner": "Yash Nahta",
   "km": 2.0,
-  "type": "Manual",
-  "added": "2026-12-08T11:00+05:30",
-  "date": "12-07"
+  "type": "Walk",
+  "added": "2026-12-08T21:40+05:30",
+  "date": "12-08 18:57"
+ },
+ "act-21267708203": {
+  "runner": "Arpit Parakh",
+  "km": 3.19,
+  "type": "Walk",
+  "added": "2026-12-08T21:40+05:30",
+  "date": "12-08 06:22"
+ },
+ "act-21268070371": {
+  "runner": "Nilesh Jain",
+  "km": 1.19,
+  "type": "Walk",
+  "added": "2026-12-08T21:40+05:30",
+  "date": "12-08 07:36"
+ },
+ "act-21268186668": {
+  "runner": "Vikas Yadav",
+  "km": 2.0,
+  "type": "Walk",
+  "added": "2026-12-08T21:40+05:30",
+  "date": "12-08 07:21"
+ },
+ "act-21260380417": {
+  "runner": "Vinod Pawar",
+  "km": 2.03,
+  "type": "Walk",
+  "added": "2026-12-08T21:40+05:30",
+  "date": "12-07 18:06"
  }
 }

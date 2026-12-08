@@ -97,7 +97,7 @@ def main(path):
         r = match(e["who"], names, mapping)
         if not r:
             unknown.add(e["who"]); continue
-        extra[e["key"]] = {"runner": r, "km": round(float(e["km"]), 2), "type": e.get("type", "Walk"), "added": snap["at"]}
+        extra[e["key"]] = {"runner": r, "km": round(float(e["km"]), 2), "type": e.get("type", "Walk"), "added": snap["at"], **({"date": e["date"]} if e.get("date") else {})}
     total = {n: round(sum(w.get(n, 0) for k, w in weeks.items() if k >= START.date().isoformat())
                       + sum(x["km"] for x in extra.values() if x["runner"] == n), 1) for n in names}
 
