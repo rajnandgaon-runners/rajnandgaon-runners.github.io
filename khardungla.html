@@ -232,9 +232,16 @@ const kmRaw=(u,name)=>u&&u.km&&+u.km[name]||0;
 // Weight rule (MURLI, 9 Dec): km up to KCUT count for everyone. After KCUT, a runner's new km count only once they have entered their starting weight.
 const KCUT=Date.parse("2026-12-09T14:45:00+05:30"), KCUT_LOG="12-09 14:45";
 const frozenKm=name=>{let v=0;DATA.updates.forEach(u=>{if(Date.parse(u.at)<=KCUT)v=kmRaw(u,name)});return v};
-const kmAt=(u,name)=>u&&locked(name)&&Date.parse(u.at)>KCUT?Math.min(kmRaw(u,name),frozenKm(name)):kmRaw(u,name);
+// data/weight-unlock.json {runner: ISO time the starting weight was entered}; only km after that time count (MURLI, 9 Dec). Not listed = entered before the cut-off.
+var WUNLOCK={};
+const rawBefore=(name,t)=>{let v=0;DATA.updates.forEach(u=>{if(Date.parse(u.at)<=t)v=kmRaw(u,name)});return v};
+function kmAt(u,name){if(!u)return 0;const raw=kmRaw(u,name),t=Date.parse(u.at);if(t<=KCUT)return raw;
+  const f=frozenKm(name);if(locked(name))return Math.min(raw,f);
+  const e=WUNLOCK[name]&&Date.parse(WUNLOCK[name]);if(!e||e<=KCUT)return raw;
+  if(t<=e)return Math.min(raw,f);return f+Math.max(0,raw-rawBefore(name,e));}
+const istLog=ms=>{const d=new Date(ms+5.5*36e5).toISOString();return d.slice(5,10)+" "+d.slice(11,16)};
 const teamKm=(u,t)=>t.runners.reduce((s,r)=>s+kmAt(u,r[0]),0);
-const heldOf=n=>{const u=DATA.updates[DATA.updates.length-1];return u&&locked(n)?Math.max(0,kmRaw(u,n)-kmAt(u,n)):0};
+const heldOf=n=>{const u=DATA.updates[DATA.updates.length-1];return u?Math.max(0,kmRaw(u,n)-kmAt(u,n)):0};
 const heldKm=t=>t.runners.reduce((s,r)=>s+heldOf(r[0]),0);
 const logKey=t=>(t<"07"?"1":"0")+t;
 
@@ -338,7 +345,7 @@ const goW=`<button class="chip on" style="--c:#ea580c;margin-top:8px" onclick="s
 function pendingW(){if(!WREADY)return "";
   const L=TEAMS.map(t=>({t,ns:t.runners.map(r=>r[0]).filter(locked)})).filter(x=>x.ns.length);
   const n=L.reduce((a,x)=>a+x.ns.length,0);if(!n)return "";
-  return `<div class="card" style="border:2px dashed #ea580c"><h2>⚖️ वज़न बाकी (${n} / ${RUNNERS.length})</h2><p class="muted" style="margin-top:-4px">9 दिसंबर दोपहर 2:45 बजे तक के km सबके लिए गिने गए हैं। <b>इसके बाद के नए km सिर्फ़ उन्हीं रनर के जुड़ेंगे जिन्होंने शुरुआती वज़न दर्ज किया है।</b> नीचे वाले रनर जल्दी वज़न दर्ज करें, ताकि उनके नए km टीम में जुड़ें।</p>`+
+  return `<div class="card" style="border:2px dashed #ea580c"><h2>⚖️ वज़न बाकी (${n} / ${RUNNERS.length})</h2><p class="muted" style="margin-top:-4px">9 दिसंबर दोपहर 2:45 बजे तक के km सबके लिए गिने गए हैं। <b>इसके बाद किसी रनर के km सिर्फ़ उसके वज़न दर्ज करने के बाद से जुड़ेंगे</b>; बीच के km नहीं जुड़ेंगे। नीचे वाले रनर तुरंत वज़न दर्ज करें।</p>`+
    L.map(x=>`<div style="margin:6px 0"><b style="color:${x.t.color}">${x.t.emoji} ${x.t.name} (${x.ns.length}${heldKm(x.t)>0?` · 🔒 ${fmt1(heldKm(x.t))} km नहीं जुड़े`:""}):</b> ${x.ns.map(esc).join(", ")}</div>`).join("")+goW+`</div>`}
 function runnerStats(){
   const last=DATA.updates[DATA.updates.length-1];
@@ -378,7 +385,7 @@ function renderRunner(rs){
   const st=teamState(r.team); const p=Math.min(100,r.km/r.target*100);
   const dl=daysLeftTo(END), need=Math.max(0,r.target-r.km);
   const share=st.km?r.km/st.km*100:0;
-  const lockBox=locked(r.name)?`<div class="empty" style="margin:0 0 12px;font-size:16px;border:2px dashed #ea580c">🔒 <b>${esc(r.name)}</b>, आपका शुरुआती वज़न दर्ज नहीं है। 9 दिसंबर दोपहर 2:45 के बाद के आपके km <b>तभी जुड़ेंगे जब आप वज़न दर्ज करेंगे</b>।${heldOf(r.name)>0?`<br><b class="bad">${fmt1(heldOf(r.name))} km अभी नहीं जुड़े।</b>`:""}<br><span class="muted" style="font-size:13px">वज़न निजी रहता है, सिर्फ़ बदलाव दिखता है।</span><br>${goW}</div>`:"";
+  const lockBox=locked(r.name)?`<div class="empty" style="margin:0 0 12px;font-size:16px;border:2px dashed #ea580c">🔒 <b>${esc(r.name)}</b>, आपका शुरुआती वज़न दर्ज नहीं है। 9 दिसंबर दोपहर 2:45 के बाद आपके km <b>सिर्फ़ वज़न दर्ज करने के बाद से जुड़ेंगे</b>। उससे पहले के km कभी नहीं जुड़ेंगे, इसलिए जल्दी दर्ज करें!${heldOf(r.name)>0?`<br><b class="bad">${fmt1(heldOf(r.name))} km अभी नहीं जुड़े।</b>`:""}<br><span class="muted" style="font-size:13px">वज़न निजी रहता है, सिर्फ़ बदलाव दिखता है।</span><br>${goW}</div>`:"";
   document.getElementById("runnerDetail").innerHTML=lockBox+`<div style="--c:${r.team.color}">
    <div class="big">${esc(r.name)}${r.isNew?'<span class="badge">नए</span>':""}</div>
    <div style="color:${r.team.color};font-weight:700;margin-top:4px">${r.team.emoji} टीम ${r.team.name}${r.cap?" · ⭐ कप्तान":""}</div>
@@ -398,12 +405,13 @@ const MON=["जन॰","फ़र॰","मार्च","अप्रैल","�
 function logDate(t){const[m,dd]=t.slice(0,5).split("-");return `${+dd} ${MON[+m-1]}`+(t.length>6?` · ${t.slice(6)}`:"")}
 function renderLog(r){const el=document.getElementById("runnerLog");if(!el)return;
   if(ACTS===null){el.innerHTML="";return}
-  const L0=ACTS[r.name]||[],L=locked(r.name)?L0.filter(a=>logKey(a[0])<=logKey(KCUT_LOG)):L0,hid=L0.length-L.length;const tot=L.reduce((s,a)=>s+a[1],0);
+  const L0=ACTS[r.name]||[],ek=WUNLOCK[r.name]&&Date.parse(WUNLOCK[r.name])>KCUT?logKey(istLog(Date.parse(WUNLOCK[r.name]))):null,ck=logKey(KCUT_LOG);
+  const L=locked(r.name)?L0.filter(a=>logKey(a[0])<=ck):ek?L0.filter(a=>logKey(a[0])<=ck||logKey(a[0])>ek):L0,hid=L0.length-L.length;const tot=L.reduce((s,a)=>s+a[1],0);
   const ic=t=>/walk/i.test(t)?"🚶":/manual|treadmill/i.test(t)?"✍️":"🏃";
   el.innerHTML=`<h3 style="margin:0 0 6px">📒 एक्टिविटी लॉग <span class="muted" style="font-size:13px;font-weight:400">(${L.length} एक्टिविटी · ${fmt1(tot)} km)</span></h3>`+
    (L.length?`<div style="border:1px solid #ebe3d8;border-radius:12px;overflow:hidden">`+L.map(a=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border-bottom:1px solid #f1ebe3;font-size:15px"><span>${ic(a[2])} ${logDate(a[0])} <span class="muted" style="font-size:12px">${/^Run$/.test(a[2])?"":esc(a[2])}</span></span><span><b style="color:${r.team.color}">${fmt1(a[1])} km</b>${a[3]?` <a href="https://www.strava.com/activities/${a[3]}" target="_blank" rel="noopener" style="font-size:12px;margin-left:6px">Strava ↗</a>`:""}</span></div>`).join("")+`</div>`
    :`<div class="empty">अभी कोई एक्टिविटी नहीं मिली। Strava पर RAJNANDGAON RUNNERS क्लब जॉइन करें और visibility "Everyone" रखें।</div>`)+
-   (hid?`<div class="note bad" style="margin-top:6px">🔒 ${hid} नई एक्टिविटी वज़न दर्ज होने तक नहीं दिख रहीं/नहीं जुड़ रहीं।</div>`:"")+
+   (hid?`<div class="note bad" style="margin-top:6px">🔒 ${hid} एक्टिविटी वज़न दर्ज होने से पहले की हैं, इसलिए नहीं जुड़ीं।</div>`:"")+
    `<div class="note muted" style="margin-top:6px;font-size:12px">लॉग Strava क्लब फ़ीड से (Everyone visibility वाली एक्टिविटी) + मैनुअल/वॉक एंट्री। कुल km = क्लब लीडरबोर्ड या इस लॉग, जो भी ज़्यादा हो (हर हफ़्ते)।</div>`}
 
 function renderAll(){
@@ -451,7 +459,8 @@ document.getElementById("admBuild").addEventListener("click",()=>{
 
 if(location.hash==="#weight")setTimeout(()=>show("weight"),0);
 fetch("khardungla-data.json?ts="+Date.now()).then(r=>r.ok?r.json():{updates:[]}).catch(()=>({updates:[]})).then(d=>{
-  DATA=d||{updates:[]};DATA.updates=(DATA.updates||[]).filter(u=>u&&u.at).sort((a,b)=>new Date(a.at)-new Date(b.at));renderAll();});
+  DATA=d||{updates:[]};DATA.updates=(DATA.updates||[]).filter(u=>u&&u.at).sort((a,b)=>new Date(a.at)-new Date(b.at));
+  fetch("data/weight-unlock.json?ts="+Date.now()).then(r=>r.ok?r.json():{}).catch(()=>({})).then(w=>{WUNLOCK=w||{};renderAll()});});
 
 // ---- वज़न (weight) ----
 const WCP=[["start","शुरुआत"],["np","नॉर्थ पुल्लू"],["kt","खारदुंगला टॉप"],["sp","साउथ पुल्लू"],["mm","मेंडक मोड़"],["leh","लेह"]];
