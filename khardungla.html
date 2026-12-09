@@ -525,13 +525,14 @@ document.getElementById("wsSend").addEventListener("click",()=>{
   fetch(SHEET_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body}).then(()=>{
     localStorage.setItem("kh_wme",JSON.stringify({name,mob,g}));wsKg.value="";
     msg.innerHTML=`<span class="ok">✅ ${esc(name)}, ${WCP.find(x=>x[0]===cp)[1]} का वज़न सेव हो गया। बदलाव थोड़ी देर में दिखेगा।</span>`;
-    setTimeout(loadWeights,4000);setTimeout(()=>{btn.disabled=false},8000);
+    if(cp==="start"&&WREADY){W.runners[name]=Object.assign({},W.runners[name],{s:1});renderWeight();if(window._rs)renderAll()}
+    setTimeout(loadWeights,4000);setTimeout(loadWeights,15000);setTimeout(()=>{btn.disabled=false},8000);
   }).catch(()=>{btn.disabled=false;msg.innerHTML='<span class="bad">सेव नहीं हुआ, इंटरनेट देखकर फिर कोशिश करें।</span>'});
 });
 function loadWeights(){
   fetch(SHEET_URL+"?type=kh_weight_public&ts="+Date.now()).then(r=>r.json()).then(d=>{if(d&&d.status==="ok"&&d.runners){document.getElementById("wSelf").classList.remove("hide");W=Object.assign({runners:{}},d);WREADY=true;renderWeight();if(window._rs)renderAll()}}).catch(()=>{});
 }
-loadWeights();
+loadWeights();setInterval(loadWeights,120000);
 
 // ⏱️ countdown to next update (11:00 & 21:00 IST)
 (function(){const IST=5.5*36e5,SLOTS=[11,21];
