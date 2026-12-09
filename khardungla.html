@@ -49,6 +49,7 @@ td.r,th.r{text-align:right}
 .mini{height:8px;background:#efe7dc;border-radius:99px;overflow:hidden;min-width:60px}
 .mini>i{display:block;height:100%;background:var(--c)}
 .badge{font-size:11px;background:var(--acc);color:#fff;border-radius:5px;padding:1px 5px;margin-left:4px}
+.wgo{border:1px solid #f3c9a6;background:#fff;border-radius:20px;padding:5px 10px;font:inherit;font-size:14px;cursor:pointer;color:#1a1a1a}.wgo b{color:#ea580c;margin-left:4px;font-weight:700}
 .medal{font-size:12px;background:#dcfce7;color:#166534;border-radius:6px;padding:1px 6px;margin-left:4px;white-space:nowrap}
 .big{font-size:34px;font-weight:800;line-height:1}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:12px 0}
@@ -88,6 +89,7 @@ button:disabled{opacity:.5;cursor:wait}
     <div class="cdN" id="cdNum"><span>--</span><i>घंटे</i><b>:</b><span>--</span><i>मिनट</i><b>:</b><span>--</span><i>सेकंड</i></div>
   </div>
 
+  <div class="pendW" id="pendTop"></div>
   <div class="tabs">
     <button class="tab on" data-t="live">📍 लाइव स्थिति</button>
     <button class="tab" data-t="weight">⚖️ वज़न</button>
@@ -111,7 +113,6 @@ button:disabled{opacity:.5;cursor:wait}
       <h2>📈 टीम km, समय के साथ</h2>
       <p class="muted" style="margin:-4px 0 6px">बिंदीदार रेखा = कट-ऑफ़ तारीख और km</p><svg id="trend" viewBox="0 0 600 320" width="100%"></svg>
     </div>
-    <div class="pendW"></div>
     <div class="card">
       <h2>⭐ टॉप 10 रनर</h2>
       <div id="top10"></div>
@@ -132,7 +133,6 @@ button:disabled{opacity:.5;cursor:wait}
       <div id="runnerDetail" style="margin-top:12px"></div>
       <div id="runnerLog" style="margin-top:14px"></div>
     </div>
-    <div class="pendW"></div>
     <div class="card">
       <h2>📋 सभी रनर</h2>
       <div id="allRunners"></div>
@@ -340,8 +340,8 @@ const goW=`<button class="chip on" style="--c:#ea580c;margin-top:8px" onclick="s
 function pendingW(){if(!WREADY)return "";
   const L=TEAMS.map(t=>({t,ns:t.runners.map(r=>r[0]).filter(locked)})).filter(x=>x.ns.length);
   const n=L.reduce((a,x)=>a+x.ns.length,0);if(!n)return "";
-  return `<div class="card" style="border:2px dashed #ea580c"><h2>⚖️ वज़न बाकी (${n} / ${RUNNERS.length})</h2><p class="muted" style="margin-top:-4px">9 दिसंबर दोपहर 2:45 बजे तक के km सबके लिए गिने गए हैं। <b>इसके बाद, बिना वज़न वाले रनर के नए km रुके रहेंगे</b> (न रनर के कुल में, न टीम में)। वज़न दर्ज करते ही सारे रुके km जुड़ जाएँगे।</p>`+
-   L.map(x=>`<div style="margin:6px 0"><b style="color:${x.t.color}">${x.t.emoji} ${x.t.name} (${x.ns.length}${heldKm(x.t)>0?` · 🔒 ${fmt1(heldKm(x.t))} km रुके`:""}):</b> ${x.ns.map(esc).join(", ")}</div>`).join("")+goW+`</div>`}
+  return `<div class="card" style="border:2px dashed #ea580c;background:#fff7ef"><h2>🚩 वज़न बाकी: ${n} / ${RUNNERS.length} रनर</h2><p style="margin:-4px 0 6px;font-weight:600">अपने नाम के आगे वाले बटन पर टैप करें और शुरुआती वज़न दर्ज करें।</p><p class="muted" style="margin-top:-4px">9 दिसंबर दोपहर 2:45 बजे तक के km सबके लिए गिने गए हैं। <b>इसके बाद, बिना वज़न वाले रनर के नए km रुके रहेंगे</b> (न रनर के कुल में, न टीम में)। वज़न दर्ज करते ही सारे रुके km जुड़ जाएँगे।</p>`+
+   L.map(x=>`<div style="margin:8px 0"><b style="color:${x.t.color}">${x.t.emoji} ${x.t.name} (${x.ns.length}${heldKm(x.t)>0?` · 🔒 ${fmt1(heldKm(x.t))} km रुके`:""}):</b><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:5px">${x.ns.map(n=>`<button class="wgo" data-wname="${esc(n)}">${esc(n)} <b>⚖️ दर्ज करें</b></button>`).join("")}</div></div>`).join("")+`</div>`}
 function runnerStats(){
   const last=DATA.updates[DATA.updates.length-1];
   const arr=RUNNERS.map(r=>({...r,km:kmAt(last,r.name)}));
@@ -429,7 +429,8 @@ function show(t){document.querySelectorAll(".tab").forEach(b=>b.classList.toggle
 document.querySelector(".tabs").addEventListener("click",e=>{const b=e.target.closest(".tab");if(b){show(b.dataset.t);if(b.dataset.t==="admin"){buildAdmin();buildWAdmin()}}});
 document.getElementById("teamChips").addEventListener("click",e=>{const b=e.target.closest(".chip");if(b){curTeam=b.dataset.team;renderTeam(window._states,window._rs)}});
 document.getElementById("runnerSel").addEventListener("change",e=>{localStorage.setItem("kh_runner",e.target.value);renderRunner(window._rs)});
-document.body.addEventListener("click",e=>{const a=e.target.closest("[data-runner]");if(a){e.preventDefault();const sel=document.getElementById("runnerSel");sel.value=a.dataset.runner;localStorage.setItem("kh_runner",sel.value);renderRunner(window._rs);show("runner");scrollTo(0,0)}});
+document.body.addEventListener("click",e=>{const g=e.target.closest("[data-wname]");if(g){show("weight");const s=document.getElementById("wsName");s.value=g.dataset.wname;const c=document.getElementById("wSelf");c.scrollIntoView({behavior:"smooth",block:"start"});setTimeout(()=>{const m=document.getElementById("wsMob");if(m&&!m.value)m.focus()},400);return}
+  const a=e.target.closest("[data-runner]");if(a){e.preventDefault();const sel=document.getElementById("runnerSel");sel.value=a.dataset.runner;localStorage.setItem("kh_runner",sel.value);renderRunner(window._rs);show("runner");scrollTo(0,0)}});
 
 document.getElementById("cpCards").innerHTML=CPS.map((c,i)=>{
   const prev=i?CPS[i-1]:null, wk=Math.round(((cutTime(c)-(prev?cutTime(prev):START))/864e5)/7), per=(c.km-(prev?prev.km:0))/wk;
