@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>⏱️ अगला Strava अपडेट · खारदुंगला चैलेंज</title>
+<meta property="og:type" content="website">
+<meta property="og:title" content="⏱️ अगला Strava अपडेट कितनी देर में? · खारदुंगला चैलेंज">
+<meta property="og:description" content="रोज़ सुबह 11 बजे और रात 9 बजे टीमों के km अपडेट होते हैं। लाइव काउंटडाउन देखें और अपने km Strava पर डालें! 🏃">
+<meta property="og:image" content="https://rajnandgaon-runners.github.io/art/countdown-og.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:url" content="https://rajnandgaon-runners.github.io/countdown.html">
+<meta name="twitter:card" content="summary_large_image">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;700;800&family=Hind:wght@500;700&display=swap" rel="stylesheet">
+<style>*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#f5f0ea;font-family:Poppins,Hind,sans-serif;color:#1a1a1a;display:flex;align-items:center;justify-content:center;padding:20px}
+.w{max-width:560px;width:100%;text-align:center}.k{color:#ea580c;font-weight:700;letter-spacing:.14em;font-size:13px}
+h1{font-size:30px;margin:6px 0 16px}.cd{background:linear-gradient(135deg,#ea580c,#c2410c);color:#fff;border-radius:24px;padding:26px 16px;box-shadow:0 10px 30px #c2410c40}
+.t{font-size:20px;font-weight:700}.s{opacity:.9;margin-top:4px}.n{display:flex;justify-content:center;align-items:flex-end;gap:4px;margin-top:16px;flex-wrap:nowrap}
+.n span{background:#ffffff26;border-radius:12px;font-size:clamp(30px,10vw,52px);font-weight:800;padding:4px 8px;min-width:0}.n i{font-style:normal;font-size:11px;opacity:.85;margin-bottom:8px}.n b{font-size:28px;margin-bottom:8px}
+a.btn{display:inline-block;margin-top:22px;background:#1a1a1a;color:#fff;text-decoration:none;border-radius:30px;padding:14px 26px;font-weight:700}
+.live .n span{animation:p 1s infinite}@keyframes p{50%{opacity:.5}}</style></head>
+<body><div class="w"><div class="k">RAJNANDGAON RUNNERS · KHARDUNGLA CHALLENGE</div><h1>⛰️ खारदुंगला चैलेंज · 4,500 km</h1>
+<div class="cd" id="cd"><div class="t" id="t">⏱️ अगला Strava अपडेट</div><div class="s" id="w"></div>
+<div class="n"><span>--</span><i>घंटे</i><b>:</b><span>--</span><i>मिनट</i><b>:</b><span>--</span><i>सेकंड</i></div></div>
+<p style="color:#6b645c">अपडेट रोज़ <b>सुबह 11 बजे</b> और <b>रात 9 बजे</b>। उससे पहले अपनी रन/वॉक Strava पर डाल दें (visibility: Everyone)।</p>
+<a class="btn" href="khardungla.html">📊 लाइव टीम स्थिति देखें →</a></div>
+<script>(function(){const IST=5.5*36e5,SL=[11,21];
+function next(now){const d=new Date(now+IST);const b=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate())-IST;for(const o of [0,1])for(const h of SL){const t=b+o*864e5+h*36e5;if(t>now)return t}}
+function tick(){const now=Date.now(),n=next(now),sp=document.querySelectorAll(".n span");const h=new Date(n+IST).getUTCHours();
+document.getElementById("w").textContent=(h===11?"सुबह 11 बजे":"रात 9 बजे")+" · तैयार रहिए, अपने km Strava पर डालिए! 🏃";
+let s=Math.max(0,Math.floor((n-now)/1000));[Math.floor(s/3600),Math.floor(s%3600/60),s%60].forEach((v,i)=>sp[i].textContent=String(v).padStart(2,"0"))}
+tick();setInterval(tick,1000)})();</script></body></html>
