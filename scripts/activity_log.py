@@ -31,6 +31,8 @@ def main(path=None):
             unknown.add(a["who"]); continue
         out.setdefault(r, []).append([a["t"], round(a["km"], 2), a["type"] or "Run", i])
     for k, x in load(EXTRA, {}).items():
+        if k.startswith("act-") and k[4:] in feed:
+            continue  # walk already listed from the feed
         out.setdefault(x["runner"], []).append([x.get("date") or x["added"][5:16].replace("T", " "), x["km"], x.get("type", "Walk"), k[4:] if k.startswith("act-") else ""])
     for v in out.values():
         v.sort(key=lambda e: e[0], reverse=True)

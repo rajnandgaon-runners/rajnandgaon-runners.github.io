@@ -51,6 +51,7 @@ def words(s):
 
 
 def match(strava, names, mapping):
+    strava = " ".join(strava.split())
     if strava in mapping:
         return mapping[strava]
     w = words(strava)
@@ -66,6 +67,27 @@ def match(strava, names, mapping):
 
 def week_of(dt):
     return (dt - timedelta(days=dt.weekday())).date().isoformat()
+
+
+RUN_TYPES = {"", "Run", "TrailRun", "VirtualRun"}
+
+
+def feed_runs(names, mapping):
+    """Runs seen in the Strava feeds (data/activity-feed.json), summed per roster runner per week."""
+    out = {}
+    for a in load(os.path.join(ROOT, "data", "activity-feed.json"), {}).values():
+        if a.get("type", "") not in RUN_TYPES:
+            continue
+        r = match(a["who"], names, mapping)
+        if not r:
+            continue
+        yr = START.year if a["t"][:2] >= "07" else START.year + 1
+        dt = datetime.fromisoformat(f"{yr}-{a['t'][:5]}T{a['t'][6:11]}+05:30")
+        if dt < START:
+            continue
+        w = out.setdefault(week_of(dt), {})
+        w[r] = round(w.get(r, 0) + float(a["km"]), 2)
+    return out
 
 
 def main(path):
@@ -98,7 +120,12 @@ def main(path):
         if not r:
             unknown.add(e["who"]); continue
         extra[e["key"]] = {"runner": r, "km": round(float(e["km"]), 2), "type": e.get("type", "Walk"), "added": snap["at"], **({"date": e["date"]} if e.get("date") else {})}
-    total = {n: round(sum(w.get(n, 0) for k, w in weeks.items() if k >= START.date().isoformat())
+    # The club leaderboard sometimes misses a run that the feed shows (Strava caching),
+    # so each runner's week counts max(leaderboard km, sum of that week's feed runs).
+    feed_w = feed_runs(names, mapping)
+    keys = sorted(set(weeks) | set(feed_w))
+    total = {n: round(sum(max(weeks.get(k, {}).get(n, 0), feed_w.get(k, {}).get(n, 0))
+                          for k in keys if k >= START.date().isoformat())
                       + sum(x["km"] for x in extra.values() if x["runner"] == n), 1) for n in names}
 
     data = load(DATA, {"updates": []})

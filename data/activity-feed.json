@@ -42,7 +42,7 @@
   "type": ""
  },
  "21273190582": {
-  "who": "Hardeep Kaur🇮🇳",
+  "who": "Hardeep Kaur",
   "t": "12-08 17:46",
   "km": 5.4,
   "type": ""
@@ -90,7 +90,7 @@
   "type": ""
  },
  "21268408422": {
-  "who": "🇮🇳Gagan Deep Singh🇮🇳",
+  "who": "Gagan Deep Singh",
   "t": "12-08 08:16",
   "km": 5.01,
   "type": ""
@@ -150,7 +150,7 @@
   "type": ""
  },
  "21268408411": {
-  "who": "🇮🇳Gagan Deep Singh🇮🇳",
+  "who": "Gagan Deep Singh",
   "t": "12-08 07:54",
   "km": 2.2,
   "type": ""
@@ -246,13 +246,13 @@
   "type": ""
  },
  "21267823847": {
-  "who": "Greaty Singh 🇮🇳",
+  "who": "Greaty Singh",
   "t": "12-08 06:43",
   "km": 2.51,
   "type": ""
  },
  "21267685311": {
-  "who": "Rajesh Sahu 🏃 🚴 🇮🇳",
+  "who": "Rajesh Sahu",
   "t": "12-08 05:57",
   "km": 6.31,
   "type": ""
@@ -270,7 +270,7 @@
   "type": ""
  },
  "21263376362": {
-  "who": "Hardeep Kaur🇮🇳",
+  "who": "Hardeep Kaur",
   "t": "12-07 22:41",
   "km": 3.72,
   "type": ""
@@ -534,7 +534,7 @@
   "type": ""
  },
  "21275298190": {
-  "who": "Suraj Gupta 🇮🇳",
+  "who": "Suraj Gupta",
   "t": "12-08 20:04",
   "km": 9.09,
   "type": ""
@@ -600,7 +600,7 @@
   "type": ""
  },
  "21281434244": {
-  "who": "Satpal Singh Kanjwani 🇮🇳",
+  "who": "Satpal Singh Kanjwani",
   "t": "12-09 07:32",
   "km": 10.01,
   "type": ""
@@ -660,7 +660,7 @@
   "type": ""
  },
  "21281384124": {
-  "who": "🇮🇳Gagan Deep Singh🇮🇳",
+  "who": "Gagan Deep Singh",
   "t": "12-09 08:23",
   "km": 5.01,
   "type": ""
@@ -720,7 +720,7 @@
   "type": ""
  },
  "21281100975": {
-  "who": "Hardeep Kaur🇮🇳",
+  "who": "Hardeep Kaur",
   "t": "12-09 06:55",
   "km": 10.01,
   "type": ""
@@ -738,7 +738,7 @@
   "type": ""
  },
  "21280701424": {
-  "who": "Rajesh Sahu 🏃 🚴 🇮🇳",
+  "who": "Rajesh Sahu",
   "t": "12-09 05:53",
   "km": 8.21,
   "type": ""
@@ -768,7 +768,7 @@
   "type": ""
  },
  "21281159277": {
-  "who": "Greaty Singh 🇮🇳",
+  "who": "Greaty Singh",
   "t": "12-09 06:46",
   "km": 3.05,
   "type": ""
@@ -801,6 +801,48 @@
   "who": "Murli Khandelwal",
   "t": "12-09 06:56",
   "km": 10.01,
+  "type": ""
+ },
+ "21281384115": {
+  "who": "Gagan Deep Singh",
+  "t": "12-09 08:02",
+  "km": 2.01,
+  "type": ""
+ },
+ "21281790709": {
+  "who": "Naveen Jain",
+  "t": "12-09 07:00",
+  "km": 2.0,
+  "type": ""
+ },
+ "21275710401": {
+  "who": "Satpal Singh Kanjwani",
+  "t": "12-08 21:46",
+  "km": 5.25,
+  "type": ""
+ },
+ "21276057160": {
+  "who": "Neeraj Hariharno",
+  "t": "12-08 21:28",
+  "km": 5.01,
+  "type": ""
+ },
+ "21281423611": {
+  "who": "Priyanka S",
+  "t": "12-08 12:08",
+  "km": 1.0,
+  "type": ""
+ },
+ "21267895179": {
+  "who": "Dr. Gaurav Sakhare",
+  "t": "12-08 06:15",
+  "km": 9.6,
+  "type": ""
+ },
+ "21281794660": {
+  "who": "Naveen Jain",
+  "t": "12-08 07:00",
+  "km": 2.0,
   "type": ""
  }
 }
