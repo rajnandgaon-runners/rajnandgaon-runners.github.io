@@ -111,6 +111,7 @@ button:disabled{opacity:.5;cursor:wait}
       <h2>📈 टीम km, समय के साथ</h2>
       <p class="muted" style="margin:-4px 0 6px">बिंदीदार रेखा = कट-ऑफ़ तारीख और km</p><svg id="trend" viewBox="0 0 600 320" width="100%"></svg>
     </div>
+    <div class="pendW"></div>
     <div class="card">
       <h2>⭐ टॉप 10 रनर</h2>
       <div id="top10"></div>
@@ -131,6 +132,7 @@ button:disabled{opacity:.5;cursor:wait}
       <div id="runnerDetail" style="margin-top:12px"></div>
       <div id="runnerLog" style="margin-top:14px"></div>
     </div>
+    <div class="pendW"></div>
     <div class="card">
       <h2>📋 सभी रनर</h2>
       <div id="allRunners"></div>
@@ -322,6 +324,15 @@ function renderTrend(states){
   el.innerHTML=s;
 }
 
+var WREADY=false;
+// Runner data is shown only after the runner enters their starting weight (MURLI, 9 Dec). km still count for the team.
+function locked(n){return WREADY&&!(W.runners[n]||{}).s&&!/[?&]admin/.test(location.search)}
+const goW=`<button class="chip on" style="--c:#ea580c;margin-top:8px" onclick="show('weight');scrollTo(0,0)">⚖️ अभी वज़न दर्ज करें</button>`;
+function pendingW(){if(!WREADY)return "";
+  const L=TEAMS.map(t=>({t,ns:t.runners.map(r=>r[0]).filter(locked)})).filter(x=>x.ns.length);
+  const n=L.reduce((a,x)=>a+x.ns.length,0);if(!n)return "";
+  return `<div class="card" style="border:2px dashed #ea580c"><h2>⚖️ वज़न बाकी (${n} / ${RUNNERS.length})</h2><p class="muted" style="margin-top:-4px">इन रनर का डेटा (km, रैंक, लॉग) तब तक 🔒 छिपा रहेगा जब तक वे अपना शुरुआती वज़न दर्ज नहीं करते। उनके km टीम के कुल में जुड़ते रहेंगे।</p>`+
+   L.map(x=>`<div style="margin:6px 0"><b style="color:${x.t.color}">${x.t.emoji} ${x.t.name} (${x.ns.length}):</b> ${x.ns.map(esc).join(", ")}</div>`).join("")+goW+`</div>`}
 function runnerStats(){
   const last=DATA.updates[DATA.updates.length-1];
   const arr=RUNNERS.map(r=>({...r,km:kmAt(last,r.name)}));
@@ -332,14 +343,14 @@ function runnerStats(){
 
 function runnerTable(list,showTeam){
   return `<table><tr><th>#</th><th>रनर</th>${showTeam?"<th>टीम</th>":""}<th class="r">km</th><th class="r">टारगेट</th><th style="width:22%">प्रगति</th></tr>`+
-  list.map((r,i)=>{const p=Math.min(100,r.km/r.target*100);return `<tr style="--c:${r.team.color}"><td>${i+1}</td><td>${r.cap?"⭐ ":""}<a href="#" data-runner="${esc(r.name)}" style="color:inherit">${esc(r.name)}</a>${r.isNew?'<span class="badge">नए</span>':""}${r.km>=r.target?'<span class="medal">🏅 टारगेट पूरा</span>':""}</td>${showTeam?`<td style="color:${r.team.color};font-weight:600">${r.team.name}</td>`:""}<td class="r"><b>${fmt1(r.km)}</b></td><td class="r">${r.target}</td><td><div class="mini"><i style="width:${p}%"></i></div></td></tr>`}).join("")+`</table>`;
+  list.map((r,i)=>{const lk=locked(r.name),p=lk?0:Math.min(100,r.km/r.target*100);return `<tr style="--c:${r.team.color}${lk?";opacity:.6":""}"><td>${i+1}</td><td>${r.cap?"⭐ ":""}<a href="#" data-runner="${esc(r.name)}" style="color:inherit">${esc(r.name)}</a>${r.isNew?'<span class="badge">नए</span>':""}${!lk&&r.km>=r.target?'<span class="medal">🏅 टारगेट पूरा</span>':""}${lk?'<span class="badge" style="background:#fde7d6;color:#c2410c">⚖️ वज़न बाकी</span>':""}</td>${showTeam?`<td style="color:${r.team.color};font-weight:600">${r.team.name}</td>`:""}<td class="r"><b>${lk?"🔒":fmt1(r.km)}</b></td><td class="r">${r.target}</td><td><div class="mini"><i style="width:${p}%"></i></div></td></tr>`}).join("")+`</table>`;
 }
 
 let curTeam=TEAMS[0].id;
 function renderTeam(states,rs){
   document.getElementById("teamChips").innerHTML=TEAMS.map(t=>`<button class="chip${t.id===curTeam?" on":""}" style="--c:${t.color}" data-team="${t.id}">${t.emoji} ${t.name}</button>`).join("");
   const st=states.find(s=>s.t.id===curTeam),t=st.t;
-  const list=rs.filter(r=>r.team===t).sort((a,b)=>b.km-a.km||b.target-a.target);
+  const list=rs.filter(r=>r.team===t).sort((a,b)=>locked(a.name)-locked(b.name)||b.km-a.km||b.target-a.target);
   const met=list.filter(r=>r.km>=r.target).length;
   const rank=[...states].sort((a,b)=>(b.km-b.missed*100)-(a.km-a.missed*100)).indexOf(st)+1;
   const cpRows=st.cps.map(c=>`<tr><td>${c.cp.name}</td><td class="r">${fmt(c.cp.km)}</td><td>${c.cp.label}</td><td>${c.st==="ok"?`<span class="ok">✅ ${new Date(c.hitAt).toLocaleDateString("hi-IN",{day:"numeric",month:"short",timeZone:"Asia/Kolkata"})}</span>`:c.st==="miss"?'<span class="bad">⏰ चूका (+100 km)</span>':c.st==="late"?'<span class="bad">समय ख़त्म</span>':"⏳ बाकी"}</td></tr>`).join("");
@@ -360,6 +371,10 @@ function renderRunner(rs){
   const st=teamState(r.team); const p=Math.min(100,r.km/r.target*100);
   const dl=daysLeftTo(END), need=Math.max(0,r.target-r.km);
   const share=st.km?r.km/st.km*100:0;
+  if(locked(r.name)){document.getElementById("runnerDetail").innerHTML=`<div style="--c:${r.team.color}"><div class="big">${esc(r.name)}</div>
+   <div style="color:${r.team.color};font-weight:700;margin-top:4px">${r.team.emoji} टीम ${r.team.name}${r.cap?" · ⭐ कप्तान":""}</div>
+   <div class="empty" style="margin-top:12px;font-size:17px">🔒 <b>${esc(r.name)}</b>, आपका डेटा (km, रैंक, एक्टिविटी लॉग) तभी दिखेगा जब आप अपना <b>शुरुआती वज़न</b> दर्ज करेंगे।<br><span class="muted" style="font-size:14px">आपके km टीम के कुल में जुड़ रहे हैं। वज़न निजी रहता है, सिर्फ़ बदलाव दिखता है।</span><br>${goW}</div></div>`;
+   document.getElementById("runnerLog").innerHTML="";return}
   document.getElementById("runnerDetail").innerHTML=`<div style="--c:${r.team.color}">
    <div class="big">${esc(r.name)}${r.isNew?'<span class="badge">नए</span>':""}</div>
    <div style="color:${r.team.color};font-weight:700;margin-top:4px">${r.team.emoji} टीम ${r.team.name}${r.cap?" · ⭐ कप्तान":""}</div>
@@ -390,14 +405,15 @@ function renderAll(){
   document.querySelectorAll(".goalTxt").forEach(e=>e.textContent=fmt(GOAL));document.querySelectorAll(".nRun").forEach(e=>e.textContent=RUNNERS.length);
   const states=TEAMS.map(teamState), rs=runnerStats();
   renderHeader();renderRoute(states);renderStandings(states);renderTrend(states);
-  const top=[...rs].sort((a,b)=>b.km-a.km).slice(0,10);
+  const top=[...rs].filter(r=>!locked(r.name)).sort((a,b)=>b.km-a.km).slice(0,10);
   document.getElementById("top10").innerHTML=DATA.updates.length?runnerTable(top,true):`<div class="empty">चैलेंज 7 दिसंबर से शुरू। पहला अपडेट सुबह 11 बजे।</div>`;
   renderTeam(states,rs);
   const sel=document.getElementById("runnerSel");
   if(!sel.options.length){sel.innerHTML=TEAMS.map(t=>`<optgroup label="${t.emoji} ${t.name}">`+t.runners.map(r=>`<option>${esc(r[0])}</option>`).join("")+`</optgroup>`).join("");
     const saved=localStorage.getItem("kh_runner"); if(saved&&RUNNERS.some(r=>r.name===saved)) sel.value=saved;}
   renderRunner(rs);
-  document.getElementById("allRunners").innerHTML=runnerTable([...rs].sort((a,b)=>b.km-a.km),true);
+  document.getElementById("allRunners").innerHTML=runnerTable([...rs].sort((a,b)=>locked(a.name)-locked(b.name)||b.km-a.km),true);
+  document.querySelectorAll(".pendW").forEach(e=>e.innerHTML=pendingW());
   window._rs=rs;window._states=states;
 }
 
@@ -504,7 +520,7 @@ document.getElementById("wsSend").addEventListener("click",()=>{
   }).catch(()=>{btn.disabled=false;msg.innerHTML='<span class="bad">सेव नहीं हुआ, इंटरनेट देखकर फिर कोशिश करें।</span>'});
 });
 function loadWeights(){
-  fetch(SHEET_URL+"?type=kh_weight_public&ts="+Date.now()).then(r=>r.json()).then(d=>{if(d&&d.status==="ok"&&d.runners){document.getElementById("wSelf").classList.remove("hide");W=Object.assign({runners:{}},d);renderWeight();if(window._rs)renderRunner(window._rs)}}).catch(()=>{});
+  fetch(SHEET_URL+"?type=kh_weight_public&ts="+Date.now()).then(r=>r.json()).then(d=>{if(d&&d.status==="ok"&&d.runners){document.getElementById("wSelf").classList.remove("hide");W=Object.assign({runners:{}},d);WREADY=true;renderWeight();if(window._rs)renderAll()}}).catch(()=>{});
 }
 loadWeights();
 
