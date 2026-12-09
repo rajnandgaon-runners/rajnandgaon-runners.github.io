@@ -229,7 +229,9 @@ const RUNNERS=[];TEAMS.forEach(t=>t.runners.forEach(([name,target,isNew],i)=>RUN
 
 let DATA={updates:[]};
 const kmAt=(u,name)=>u&&u.km&&+u.km[name]||0;
-const teamKm=(u,t)=>t.runners.reduce((s,r)=>s+kmAt(u,r[0]),0);
+// km of runners who haven't entered their starting weight are held out of the team total (MURLI, 9 Dec); they count again (all since 7 Dec) once the weight is entered.
+const teamKm=(u,t)=>t.runners.reduce((s,r)=>s+(locked(r[0])?0:kmAt(u,r[0])),0);
+const heldKm=t=>{const u=DATA.updates[DATA.updates.length-1];return u?t.runners.reduce((s,r)=>s+(locked(r[0])?kmAt(u,r[0]):0),0):0};
 
 function teamState(t){
   const ups=DATA.updates, last=ups[ups.length-1], now=new Date();
@@ -331,8 +333,8 @@ const goW=`<button class="chip on" style="--c:#ea580c;margin-top:8px" onclick="s
 function pendingW(){if(!WREADY)return "";
   const L=TEAMS.map(t=>({t,ns:t.runners.map(r=>r[0]).filter(locked)})).filter(x=>x.ns.length);
   const n=L.reduce((a,x)=>a+x.ns.length,0);if(!n)return "";
-  return `<div class="card" style="border:2px dashed #ea580c"><h2>⚖️ वज़न बाकी (${n} / ${RUNNERS.length})</h2><p class="muted" style="margin-top:-4px">इन रनर का डेटा (km, रैंक, लॉग) तब तक 🔒 छिपा रहेगा जब तक वे अपना शुरुआती वज़न दर्ज नहीं करते। उनके km टीम के कुल में जुड़ते रहेंगे।</p>`+
-   L.map(x=>`<div style="margin:6px 0"><b style="color:${x.t.color}">${x.t.emoji} ${x.t.name} (${x.ns.length}):</b> ${x.ns.map(esc).join(", ")}</div>`).join("")+goW+`</div>`}
+  return `<div class="card" style="border:2px dashed #ea580c"><h2>⚖️ वज़न बाकी (${n} / ${RUNNERS.length})</h2><p class="muted" style="margin-top:-4px">इन रनर का डेटा (km, रैंक, लॉग) 🔒 छिपा है और इनके km <b>टीम के कुल में नहीं जुड़ रहे</b>। शुरुआती वज़न दर्ज करते ही 7 दिसंबर से अब तक के सारे km टीम में जुड़ जाएँगे।</p>`+
+   L.map(x=>`<div style="margin:6px 0"><b style="color:${x.t.color}">${x.t.emoji} ${x.t.name} (${x.ns.length} · 🔒 ${fmt1(heldKm(x.t))} km रुके):</b> ${x.ns.map(esc).join(", ")}</div>`).join("")+goW+`</div>`}
 function runnerStats(){
   const last=DATA.updates[DATA.updates.length-1];
   const arr=RUNNERS.map(r=>({...r,km:kmAt(last,r.name)}));
@@ -355,7 +357,7 @@ function renderTeam(states,rs){
   const rank=[...states].sort((a,b)=>(b.km-b.missed*100)-(a.km-a.missed*100)).indexOf(st)+1;
   const cpRows=st.cps.map(c=>`<tr><td>${c.cp.name}</td><td class="r">${fmt(c.cp.km)}</td><td>${c.cp.label}</td><td>${c.st==="ok"?`<span class="ok">✅ ${new Date(c.hitAt).toLocaleDateString("hi-IN",{day:"numeric",month:"short",timeZone:"Asia/Kolkata"})}</span>`:c.st==="miss"?'<span class="bad">⏰ चूका (+100 km)</span>':c.st==="late"?'<span class="bad">समय ख़त्म</span>':"⏳ बाकी"}</td></tr>`).join("");
   document.getElementById("teamDetail").innerHTML=`<div style="--c:${t.color}">
-   <h2 style="color:${t.color};font-size:26px">${t.emoji} टीम ${t.name}</h2><div class="muted">कप्तान: ${esc(t.captain)} · ${t.runners.length} रनर</div>
+   <h2 style="color:${t.color};font-size:26px">${t.emoji} टीम ${t.name}</h2><div class="muted">कप्तान: ${esc(t.captain)} · ${t.runners.length} रनर</div>${heldKm(t)>0?`<div class="note bad" style="margin-top:4px">🔒 ${fmt1(heldKm(t))} km रुके हुए: ${t.runners.filter(r=>locked(r[0])).length} रनर ने वज़न दर्ज नहीं किया</div>`:""}
    <div class="stats"><div class="stat"><div class="l">कुल km</div><div class="v" style="color:${t.color}">${fmt1(st.km)}</div></div>
    <div class="stat"><div class="l">स्थान</div><div class="v">#${rank} / 4</div></div>
    <div class="stat"><div class="l">फ़िनिश लाइन</div><div class="v">${fmt(st.finish)}</div></div>
@@ -373,7 +375,7 @@ function renderRunner(rs){
   const share=st.km?r.km/st.km*100:0;
   if(locked(r.name)){document.getElementById("runnerDetail").innerHTML=`<div style="--c:${r.team.color}"><div class="big">${esc(r.name)}</div>
    <div style="color:${r.team.color};font-weight:700;margin-top:4px">${r.team.emoji} टीम ${r.team.name}${r.cap?" · ⭐ कप्तान":""}</div>
-   <div class="empty" style="margin-top:12px;font-size:17px">🔒 <b>${esc(r.name)}</b>, आपका डेटा (km, रैंक, एक्टिविटी लॉग) तभी दिखेगा जब आप अपना <b>शुरुआती वज़न</b> दर्ज करेंगे।<br><span class="muted" style="font-size:14px">आपके km टीम के कुल में जुड़ रहे हैं। वज़न निजी रहता है, सिर्फ़ बदलाव दिखता है।</span><br>${goW}</div></div>`;
+   <div class="empty" style="margin-top:12px;font-size:17px">🔒 <b>${esc(r.name)}</b>, आपका डेटा (km, रैंक, एक्टिविटी लॉग) तभी दिखेगा जब आप अपना <b>शुरुआती वज़न</b> दर्ज करेंगे।<br><span class="muted" style="font-size:14px">तब तक आपके km <b>टीम के कुल में नहीं जुड़ेंगे</b>। वज़न दर्ज करते ही 7 दिसंबर से अब तक के सारे km जुड़ जाएँगे। वज़न निजी रहता है, सिर्फ़ बदलाव दिखता है।</span><br>${goW}</div></div>`;
    document.getElementById("runnerLog").innerHTML="";return}
   document.getElementById("runnerDetail").innerHTML=`<div style="--c:${r.team.color}">
    <div class="big">${esc(r.name)}${r.isNew?'<span class="badge">नए</span>':""}</div>
