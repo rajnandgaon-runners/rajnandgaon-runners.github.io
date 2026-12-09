@@ -63,6 +63,13 @@ svg text{font-family:Poppins,Hind,sans-serif}
 .btnx{border:0;background:var(--ink);color:#fff;border-radius:12px;padding:10px 16px;font:inherit;font-weight:700;cursor:pointer}
 @media(max-width:560px){.row{grid-template-columns:1fr 70px}.row .mid{grid-column:1/3;order:3}}
 button:disabled{opacity:.5;cursor:wait}
+.cd{margin:12px 0 4px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:linear-gradient(135deg,#ea580c,#c2410c);color:#fff;border-radius:16px;padding:12px 16px;box-shadow:0 6px 18px rgba(234,88,12,.25)}
+.cdT{font-weight:800;font-size:18px}.cdS{font-size:13px;opacity:.9}
+.cdN{display:flex;align-items:baseline;gap:4px;font-weight:800;font-variant-numeric:tabular-nums}
+.cdN span{font-size:32px;line-height:1;background:rgba(255,255,255,.16);border-radius:10px;padding:6px 8px;min-width:52px;text-align:center}
+.cdN i{font-style:normal;font-size:10px;opacity:.85;margin:0 2px 0 -2px;writing-mode:horizontal-tb}
+.cdN b{font-size:26px;opacity:.7}
+.cd.live{animation:cdp 1.2s ease-in-out infinite}@keyframes cdp{50%{filter:brightness(1.15)}}
 </style>
 </head>
 <body>
@@ -75,6 +82,10 @@ button:disabled{opacity:.5;cursor:wait}
     <span class="pill" id="dayPill"></span>
     <span class="pill" id="updPill"></span>
     <span class="pill">🔄 अपडेट: रोज़ <b>सुबह 11 बजे</b> और <b>रात 9 बजे</b></span>
+  </div>
+  <div id="cdBox" class="cd">
+    <div class="cdL"><div class="cdT">⏱️ अगला Strava अपडेट</div><div class="cdS" id="cdWhen"></div></div>
+    <div class="cdN" id="cdNum"><span>--</span><i>घंटे</i><b>:</b><span>--</span><i>मिनट</i><b>:</b><span>--</span><i>सेकंड</i></div>
   </div>
 
   <div class="tabs">
@@ -496,6 +507,24 @@ function loadWeights(){
   fetch(SHEET_URL+"?type=kh_weight_public&ts="+Date.now()).then(r=>r.json()).then(d=>{if(d&&d.status==="ok"&&d.runners){document.getElementById("wSelf").classList.remove("hide");W=Object.assign({runners:{}},d);renderWeight();if(window._rs)renderRunner(window._rs)}}).catch(()=>{});
 }
 loadWeights();
+
+// ⏱️ countdown to next update (11:00 & 21:00 IST)
+(function(){const IST=5.5*36e5,SLOTS=[11,21];
+  function next(now){const d=new Date(now+IST);const base=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate())-IST;
+    for(const off of [0,1])for(const h of SLOTS){const t=base+off*864e5+h*36e5;if(t>now)return t}}
+  function prev(now){return next(now-12*36e5-1)}
+  let polling=false;
+  function lastAt(){const u=DATA.updates[DATA.updates.length-1];return u?new Date(u.at).getTime():0}
+  function tick(){const now=Date.now(),n=next(now),box=document.getElementById("cdBox");if(!box)return;
+    const p=(function(){const d=new Date(now+IST);const base=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate())-IST;let best=0;for(const off of [-1,0])for(const h of SLOTS){const t=base+off*864e5+h*36e5;if(t<=now&&t>best)best=t}return best})();
+    const waiting=now-p<90*6e4&&lastAt()<p-30*6e4&&DATA.updates.length;
+    const sp=document.querySelectorAll("#cdNum span");
+    if(waiting){box.classList.add("live");document.querySelector(".cdT").textContent="🔄 Strava अपडेट आ रहा है…";document.getElementById("cdWhen").textContent="नया डेटा आते ही पेज अपने-आप अपडेट होगा";sp.forEach(x=>x.textContent="00");if(!polling){polling=true;poll()}return}
+    box.classList.remove("live");document.querySelector(".cdT").textContent="⏱️ अगला Strava अपडेट";
+    const h=new Date(n+IST).getUTCHours();document.getElementById("cdWhen").textContent=(h===11?"सुबह 11 बजे":"रात 9 बजे")+" · तैयार रहिए, अपने km Strava पर डालिए! 🏃";
+    let s=Math.max(0,Math.floor((n-now)/1000));const v=[Math.floor(s/3600),Math.floor(s%3600/60),s%60];sp.forEach((x,i)=>x.textContent=String(v[i]).padStart(2,"0"))}
+  function poll(){fetch("khardungla-data.json?ts="+Date.now()).then(r=>r.json()).then(d=>{const u=(d.updates||[]).map(x=>new Date(x.at).getTime());if(u.length&&Math.max(...u)>lastAt()){location.reload()}else setTimeout(poll,60000)}).catch(()=>setTimeout(poll,60000))}
+  tick();setInterval(tick,1000)})();
 </script>
 </body>
 </html>
