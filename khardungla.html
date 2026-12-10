@@ -240,7 +240,8 @@ const frozenKm=name=>{let v=0;DATA.updates.forEach(u=>{if(Date.parse(u.at)<=KCUT
 function kmAt(u,name){if(!u)return 0;const raw=kmRaw(u,name);return Date.parse(u.at)>KCUT&&locked(name)?Math.min(raw,frozenKm(name)):raw}
 const istLog=ms=>{const d=new Date(ms+5.5*36e5).toISOString();return d.slice(5,10)+" "+d.slice(11,16)};
 const teamKm=(u,t)=>t.runners.reduce((s,r)=>s+kmAt(u,r[0]),0);
-const heldOf=n=>{const u=DATA.updates[DATA.updates.length-1];return u?Math.max(0,kmRaw(u,n)-kmAt(u,n)):0};
+// Held km/activities are never shown anywhere until the weight is entered (MURLI, 10 Dec).
+const heldOf=n=>0;
 const heldKm=t=>t.runners.reduce((s,r)=>s+heldOf(r[0]),0);
 const logKey=t=>(t<"07"?"1":"0")+t;
 
@@ -409,7 +410,7 @@ function renderLog(r){const el=document.getElementById("runnerLog");if(!el)retur
   el.innerHTML=`<h3 style="margin:0 0 6px">📒 एक्टिविटी लॉग <span class="muted" style="font-size:13px;font-weight:400">(${L.length} एक्टिविटी · ${fmt1(tot)} km)</span></h3>`+
    (L.length?`<div style="border:1px solid #ebe3d8;border-radius:12px;overflow:hidden">`+L.map(a=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border-bottom:1px solid #f1ebe3;font-size:15px"><span>${ic(a[2])} ${logDate(a[0])} <span class="muted" style="font-size:12px">${/^Run$/.test(a[2])?"":esc(a[2])}</span></span><span><b style="color:${r.team.color}">${fmt1(a[1])} km</b>${a[3]?` <a href="https://www.strava.com/activities/${a[3]}" target="_blank" rel="noopener" style="font-size:12px;margin-left:6px">Strava ↗</a>`:""}</span></div>`).join("")+`</div>`
    :`<div class="empty">अभी कोई एक्टिविटी नहीं मिली। Strava पर RAJNANDGAON RUNNERS क्लब जॉइन करें और visibility "Everyone" रखें।</div>`)+
-   (hid?`<div class="note bad" style="margin-top:6px">🔒 ${hid} नई एक्टिविटी रुकी हुई हैं, वज़न दर्ज करते ही दिखेंगी और जुड़ेंगी।</div>`:"")+
+
    `<div class="note muted" style="margin-top:6px;font-size:12px">लॉग Strava क्लब फ़ीड से (Everyone visibility वाली एक्टिविटी) + मैनुअल/वॉक एंट्री। कुल km = क्लब लीडरबोर्ड या इस लॉग, जो भी ज़्यादा हो (हर हफ़्ते)।</div>`}
 
 function renderAll(){
