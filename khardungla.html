@@ -75,6 +75,7 @@ button:disabled{opacity:.5;cursor:wait}
 .cdN i{font-style:normal;font-size:10px;opacity:.85;margin:0 2px 0 -2px;writing-mode:horizontal-tb}
 .cdN b{font-size:26px;opacity:.7}
 .cd.live{animation:cdp 1.2s ease-in-out infinite}@keyframes cdp{50%{filter:brightness(1.15)}}
+.wkt{font-size:13px;width:100%}.wkt th,.wkt td{padding:6px 3px}.wkt td:first-child,.wkt th:first-child{position:sticky;left:0;background:#fff;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -127,6 +128,7 @@ button:disabled{opacity:.5;cursor:wait}
   <section id="t-team" class="hide">
     <div class="teamchips" id="teamChips"></div>
     <div class="card" id="teamDetail"></div>
+    <div class="card" id="teamWeek"></div>
   </section>
 
   <!-- RUNNER -->
@@ -400,7 +402,7 @@ function renderRunner(rs){
   renderLog(r);
 }
 let ACTS=null;
-fetch("khardungla-activities.json?ts="+Date.now()).then(r=>r.ok?r.json():{runners:{}}).catch(()=>({runners:{}})).then(d=>{ACTS=d.runners||{};const s=document.getElementById("runnerSel");if(s&&s.value&&window._rs)renderRunner(window._rs)});
+fetch("khardungla-activities.json?ts="+Date.now()).then(r=>r.ok?r.json():{runners:{}}).catch(()=>({runners:{}})).then(d=>{ACTS=d.runners||{};if(window._rs)renderWeek();const s=document.getElementById("runnerSel");if(s&&s.value&&window._rs)renderRunner(window._rs)});
 const MON=["जन॰","फ़र॰","मार्च","अप्रैल","मई","जून","जुल॰","अग॰","सित॰","अक्टू॰","नव॰","दिस॰"];
 function logDate(t){const[m,dd]=t.slice(0,5).split("-");return `${+dd} ${MON[+m-1]}`+(t.length>6?` · ${t.slice(6)}`:"")}
 function renderLog(r){const el=document.getElementById("runnerLog");if(!el)return;
@@ -413,13 +415,61 @@ function renderLog(r){const el=document.getElementById("runnerLog");if(!el)retur
 
    `<div class="note muted" style="margin-top:6px;font-size:12px">लॉग Strava क्लब फ़ीड से (Everyone visibility वाली एक्टिविटी) + मैनुअल/वॉक एंट्री। कुल km = क्लब लीडरबोर्ड या इस लॉग, जो भी ज़्यादा हो (हर हफ़्ते)।</div>`}
 
+
+// Weekly day-by-day sheet per team (MURLI 11 Dec): replaces the captains' manual "15+22+23=60" WhatsApp tally.
+const WK0=Date.UTC(2026,11,7);let curWeek=null;
+const wkStart=i=>new Date(WK0+i*7*864e5);
+const dkey=d=>d.toISOString().slice(5,10);
+const DN=["सोम","मंगल","बुध","गुरु","शुक्र","शनि","रवि"],MEN=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const ordn=n=>n+(n%10==1&&n!=11?"st":n%10==2&&n!=12?"nd":n%10==3&&n!=13?"rd":"th");
+function nowWeek(){const last=DATA.updates[DATA.updates.length-1];const t=last?Date.parse(last.at)+5.5*36e5:Date.now();return Math.max(0,Math.min(12,Math.floor((t-WK0)/(7*864e5))))}
+function weekData(t,wi){
+  const s=wkStart(wi),days=[...Array(7)].map((_,i)=>dkey(new Date(s.getTime()+i*864e5)));
+  const ck=logKey(KCUT_LOG),last=DATA.updates[DATA.updates.length-1],isCur=wi===nowWeek();
+  const rows=t.runners.map(([n])=>{const L0=(ACTS&&ACTS[n])||[],L=locked(n)?L0.filter(a=>logKey(a[0])<=ck):L0;
+    const d=days.map(k=>L.filter(a=>a[0].slice(0,5)===k).reduce((x,a)=>x+a[1],0));
+    let other=0;if(isCur){const all=L.reduce((x,a)=>x+a[1],0);other=Math.max(0,kmAt(last,n)-all);if(other<0.05)other=0}
+    const tot=d.reduce((x,y)=>x+y,0)+other;return {n,d,other,tot}}).sort((a,b)=>b.tot-a.tot);
+  const teamBefore=rows.length?0:0;
+  return {days,rows,tot:rows.reduce((x,r)=>x+r.tot,0),dayTot:days.map((_,i)=>rows.reduce((x,r)=>x+r.d[i],0)),other:rows.some(r=>r.other)}}
+function weekTarget(t,wi){const v=+localStorage.getItem("kh_wt_"+t.id+"_"+wi);if(v>0)return {v,own:1};
+  const s=wkStart(wi).getTime(),before=DATA.updates.filter(u=>Date.parse(u.at)+5.5*36e5<s).pop(),km0=before?teamKm(before,t):0;
+  const cp=CPS.find(c=>cutTime(c).getTime()>s&&c.km>km0)||CPS[CPS.length-1];const wl=Math.max(1,Math.ceil((cutTime(cp).getTime()-s)/(7*864e5)));
+  return {v:Math.ceil(Math.max(0,cp.km-km0)/wl),own:0,cp}}
+const shortN=n=>{const w=n.replace(/^Dr\.?\s*/,'').split(' ');return w.length>1?w[0]+' '+w[w.length-1][0]+'.':w[0]};
+function renderWeek(){const el=document.getElementById("teamWeek");if(!el)return;
+  if(ACTS===null){el.innerHTML='<div class="muted">लोड हो रहा है…</div>';return}
+  const t=TEAMS.find(x=>x.id===curTeam),nw=nowWeek();if(curWeek===null||curWeek>nw)curWeek=nw;
+  const W=weekData(t,curWeek),T=weekTarget(t,curWeek),s=wkStart(curWeek),e=new Date(s.getTime()+6*864e5);
+  const f=x=>x?fmt1(x):'<span class="muted">–</span>',p=Math.min(100,W.tot/T.v*100);
+  el.innerHTML=`<div style="--c:${t.color}"><h2 style="margin-bottom:4px">📅 साप्ताहिक हिसाब · टीम ${t.name}</h2>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px">${[...Array(nw+1)].map((_,i)=>`<button class="chip${i===curWeek?" on":""}" style="--c:${t.color}" data-week="${i}">हफ़्ता ${i+1}</button>`).join("")}
+  <span class="muted">${s.getUTCDate()} ${MON[s.getUTCMonth()]} – ${e.getUTCDate()} ${MON[e.getUTCMonth()]} (सोम–रवि)</span></div>
+  <div class="stats"><div class="stat"><div class="l">इस हफ़्ते</div><div class="v" style="color:${t.color}">${fmt1(W.tot)} km</div></div>
+  <div class="stat"><div class="l">हफ़्ते का टारगेट</div><div class="v">${fmt(T.v)} km</div></div>
+  <div class="stat"><div class="l">दौड़े / कुल रनर</div><div class="v">${W.rows.filter(r=>r.tot>0).length} / ${W.rows.length}</div></div></div>
+  <div class="bar" style="margin:4px 0"><i style="width:${p}%"></i></div>
+  <div class="note muted" style="font-size:13px">${T.own?"कप्तान का तय टारगेट":`${T.cp.name} (${fmt(T.cp.km)} km, ${T.cp.label}) तक पहुँचने के लिए ज़रूरी रफ़्तार`} · टारगेट बदलें: <input id="wkT" type="number" min="1" value="${T.own?T.v:""}" placeholder="${T.v}" style="width:80px;padding:3px 6px;border:1px solid #ddd;border-radius:6px"> km</div>
+  <div style="overflow-x:auto;margin-top:10px"><table class="wkt"><tr><th>रनर</th><th class="r">कुल</th>${W.days.map((k,i)=>`<th class="r">${DN[i]}<br><span class="muted" style="font-weight:400">${+k.slice(3)}</span></th>`).join("")}${W.other?'<th class="r">अन्य*</th>':""}</tr>
+  ${W.rows.map(r=>`<tr><td><a href="#" data-runner="${esc(r.n)}" style="color:inherit">${esc(shortN(r.n))}</a></td><td class="r"><b style="color:${t.color}">${fmt1(r.tot)}</b></td>${r.d.map(x=>`<td class="r">${f(x)}</td>`).join("")}${W.other?`<td class="r">${f(r.other)}</td>`:""}</tr>`).join("")}
+  <tr style="font-weight:700;background:#faf6f0"><td>टीम कुल</td><td class="r" style="color:${t.color}">${fmt1(W.tot)}</td>${W.dayTot.map(x=>`<td class="r">${f(x)}</td>`).join("")}${W.other?`<td class="r">${f(W.rows.reduce((x,r)=>x+r.other,0))}</td>`:""}</tr></table></div>
+  ${W.other?'<div class="note muted" style="font-size:12px">* अन्य = Strava क्लब लीडरबोर्ड में जुड़े km जिनकी तारीख़ फ़ीड में नहीं दिखी।</div>':""}
+  <button id="wkCopy" class="btn" style="margin-top:10px;background:${t.color};color:#fff;border:0;border-radius:10px;padding:10px 16px;font-size:15px;font-weight:700;cursor:pointer">📋 WhatsApp के लिए कॉपी करें</button> <span id="wkMsg" class="muted"></span></div>`;}
+function weekText(){const t=TEAMS.find(x=>x.id===curTeam),W=weekData(t,curWeek),T=weekTarget(t,curWeek),s=wkStart(curWeek),e=new Date(s.getTime()+6*864e5);
+  const en={pg:"Pangong",nb:"Nubra",zk:"Zanskar",sd:"Sindhu"}[t.id],r1=x=>Math.round(x*10)/10;const lastDay=W.days.reduce((m,k,i)=>W.dayTot[i]>0?i:m,-1);
+  let s1=`*Team ${en}* ${t.emoji} Target - ${T.v} km\n${ordn(curWeek+1)} week *${s.getUTCDate()} ${MEN[s.getUTCMonth()]} to ${e.getUTCDate()} ${MEN[e.getUTCMonth()]}*\n\n`;
+  s1+=W.rows.map((r,i)=>{const parts=r.d.slice(0,Math.max(lastDay+1,1)).map(r1);if(r.other)parts.push(r1(r.other));return `${i+1} ${r.n} - ${parts.join("+")}=${r1(r.tot)}`}).join("\n");
+  s1+=`\n--------------------------------\nTeam Total - *${r1(W.tot)}/${T.v} km*\n(Mon to Sun, km from Strava · ${location.origin}${location.pathname})`;return s1}
+document.getElementById("teamWeek").addEventListener("click",e=>{const b=e.target.closest("[data-week]");if(b){curWeek=+b.dataset.week;renderWeek();return}
+  if(e.target.id==="wkCopy"){const txt=weekText();(navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>{document.getElementById("wkMsg").textContent="✅ कॉपी हो गया, WhatsApp में पेस्ट करें"}).catch(()=>{prompt("कॉपी करें:",txt)})}});
+document.getElementById("teamWeek").addEventListener("change",e=>{if(e.target.id==="wkT"){const v=+e.target.value;const k="kh_wt_"+curTeam+"_"+curWeek;v>0?localStorage.setItem(k,v):localStorage.removeItem(k);renderWeek()}});
 function renderAll(){
   document.querySelectorAll(".goalTxt").forEach(e=>e.textContent=fmt(GOAL));document.querySelectorAll(".nRun").forEach(e=>e.textContent=RUNNERS.length);
   const states=TEAMS.map(teamState), rs=runnerStats();
   renderHeader();renderRoute(states);renderStandings(states);renderTrend(states);
   const top=[...rs].sort((a,b)=>b.km-a.km).slice(0,10);
   document.getElementById("top10").innerHTML=DATA.updates.length?runnerTable(top,true):`<div class="empty">चैलेंज 7 दिसंबर से शुरू। पहला अपडेट सुबह 11 बजे।</div>`;
-  renderTeam(states,rs);
+  renderTeam(states,rs);renderWeek();
   const sel=document.getElementById("runnerSel");
   if(!sel.options.length){sel.innerHTML=TEAMS.map(t=>`<optgroup label="${t.emoji} ${t.name}">`+t.runners.map(r=>`<option>${esc(r[0])}</option>`).join("")+`</optgroup>`).join("");
     const saved=localStorage.getItem("kh_runner"); if(saved&&RUNNERS.some(r=>r.name===saved)) sel.value=saved;}
@@ -432,7 +482,7 @@ function renderAll(){
 function show(t){document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("on",b.dataset.t===t));
   document.querySelectorAll("section").forEach(s=>s.classList.toggle("hide",s.id!=="t-"+t));}
 document.querySelector(".tabs").addEventListener("click",e=>{const b=e.target.closest(".tab");if(b){show(b.dataset.t);if(b.dataset.t==="admin"){buildAdmin();buildWAdmin()}}});
-document.getElementById("teamChips").addEventListener("click",e=>{const b=e.target.closest(".chip");if(b){curTeam=b.dataset.team;renderTeam(window._states,window._rs)}});
+document.getElementById("teamChips").addEventListener("click",e=>{const b=e.target.closest(".chip");if(b){curTeam=b.dataset.team;renderTeam(window._states,window._rs);renderWeek()}});
 document.getElementById("runnerSel").addEventListener("change",e=>{localStorage.setItem("kh_runner",e.target.value);renderRunner(window._rs)});
 document.body.addEventListener("click",e=>{const g=e.target.closest("[data-wname]");if(g){show("weight");const s=document.getElementById("wsName");s.value=g.dataset.wname;const c=document.getElementById("wSelf");c.scrollIntoView({behavior:"smooth",block:"start"});setTimeout(()=>{const m=document.getElementById("wsMob");if(m&&!m.value)m.focus()},400);return}
   const a=e.target.closest("[data-runner]");if(a){e.preventDefault();const sel=document.getElementById("runnerSel");sel.value=a.dataset.runner;localStorage.setItem("kh_runner",sel.value);renderRunner(window._rs);show("runner");scrollTo(0,0)}});
@@ -506,7 +556,7 @@ document.getElementById("wAdmBuild").addEventListener("click",()=>{
   const txt=JSON.stringify(out,null,1);document.getElementById("wAdmOut").value=txt;
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type:"application/json"}));a.download="khardungla-weights.json";a.click();
 });
-fetch("khardungla-weights.json?ts="+Date.now()).then(r=>r.ok?r.json():null).catch(()=>null).then(d=>{if(d)W=Object.assign({runners:{}},d);renderWeight();if(window._rs)renderRunner(window._rs)});
+fetch("khardungla-weights.json?ts="+Date.now()).then(r=>r.ok?r.json():null).catch(()=>null).then(d=>{if(d&&!WREADY)W=Object.assign({runners:{}},d);renderWeight();if(window._rs)renderRunner(window._rs)});
 
 // ---- self-service weight entry (saved to the club's Google Sheet; only changes come back) ----
 const SHEET_URL="https://script.google.com/macros/s/AKfycbwiQ0twKqRzlUvwrXZllmcttLiq3h3dm2MbyrL2XapVdqSueGG3ydbutE7ipbP6A6Cy/exec";
