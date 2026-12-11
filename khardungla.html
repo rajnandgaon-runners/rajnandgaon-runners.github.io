@@ -174,6 +174,8 @@ button:disabled{opacity:.5;cursor:wait}
     <div class="grid g2">
       <div class="card"><h2>🏃🚶 क्या गिना जाएगा</h2>Strava पर Run और Walk, दोनों के km। ट्रेडमिल / मैनुअल एंट्री भी मान्य है, अगर साथ में फ़ोटो लगी हो। Activity visibility <b>"Everyone"</b> रखें, वरना km नहीं गिने जाएंगे।</div>
       <div class="card"><h2>🏆 विजेता</h2>जो टीम सबसे पहले <span class="goalTxt"></span> km (लेह) पूरे करेगी।</div>
+      <div class="card"><h2>🏁 हर पड़ाव का विजेता</h2>हर पड़ाव (नॉर्थ पुल्लू, खारदुंगला टॉप, साउथ पुल्लू, मेंढक मोड़, लेह) का अलग विजेता होगा: जो टीम <b>सबसे पहले</b> उस पड़ाव के km तक पहुँचे। अगर दो टीमें <b>एक ही दिन</b> पार करें, तो जिस टीम की वह एक्टिविटी (जिससे कुल पड़ाव तक पहुँचा) <b>पहले ख़त्म हुई</b>, वह विजेता। ख़त्म होने का समय = एक्टिविटी शुरू होने का समय + उसमें लगा कुल समय। सिर्फ़ "Everyone" visibility वाली एक्टिविटी गिनी जाएँगी; बाद में public की गई एक्टिविटी जीत तय करने में नहीं गिनी जाएगी।</div>
+      <div class="card" style="border:2px solid #ea580c"><h2>⚠️ दौड़ छुपाना मना है</h2>दौड़ या वॉक को Strava पर छुपाकर (Private / Only Me / Followers) रखना और कुछ दिन बाद Public करना <b>नियमों के ख़िलाफ़</b> है। ऐसा पाए जाने पर आयोजक उचित कार्रवाई करेंगे। हर दौड़ और वॉक <b>उसी दिन</b> "Everyone" visibility के साथ रिकॉर्ड करें। मुक़ाबला हमेशा आमने-सामने! 🤝</div>
       <div class="card"><h2>⏰ कट-ऑफ़ चूके तो</h2>हर चूके पड़ाव पर टीम के फ़िनिश में <b>+100 km</b> जुड़ेंगे। कट-ऑफ़ = उस रविवार रात 11:59 बजे तक।</div>
       <div class="card"><h2>🏅 मेडल</h2>विजेता टीम के सभी सदस्य + अपना न्यूनतम टारगेट पूरा करने वाला हर रनर।</div>
       <div class="card"><h2>📣 साप्ताहिक स्थिति</h2>हर मंगलवार हर टीम की रास्ते पर स्थिति ग्रुप में आएगी। इस पेज पर रोज़ दो बार अपडेट।</div>
@@ -469,7 +471,7 @@ function renderAll(){
   renderHeader();renderRoute(states);renderStandings(states);renderTrend(states);
   const top=[...rs].sort((a,b)=>b.km-a.km).slice(0,10);
   document.getElementById("top10").innerHTML=DATA.updates.length?runnerTable(top,true):`<div class="empty">चैलेंज 7 दिसंबर से शुरू। पहला अपडेट सुबह 11 बजे।</div>`;
-  renderTeam(states,rs);renderWeek();
+  renderTeam(states,rs);renderWeek();renderCP();
   const sel=document.getElementById("runnerSel");
   if(!sel.options.length){sel.innerHTML=TEAMS.map(t=>`<optgroup label="${t.emoji} ${t.name}">`+t.runners.map(r=>`<option>${esc(r[0])}</option>`).join("")+`</optgroup>`).join("");
     const saved=localStorage.getItem("kh_runner"); if(saved&&RUNNERS.some(r=>r.name===saved)) sel.value=saved;}
@@ -487,9 +489,17 @@ document.getElementById("runnerSel").addEventListener("change",e=>{localStorage.
 document.body.addEventListener("click",e=>{const g=e.target.closest("[data-wname]");if(g){show("weight");const s=document.getElementById("wsName");s.value=g.dataset.wname;const c=document.getElementById("wSelf");c.scrollIntoView({behavior:"smooth",block:"start"});setTimeout(()=>{const m=document.getElementById("wsMob");if(m&&!m.value)m.focus()},400);return}
   const a=e.target.closest("[data-runner]");if(a){e.preventDefault();const sel=document.getElementById("runnerSel");sel.value=a.dataset.runner;localStorage.setItem("kh_runner",sel.value);renderRunner(window._rs);show("runner");scrollTo(0,0)}});
 
-document.getElementById("cpCards").innerHTML=CPS.map((c,i)=>{
+// Checkpoint winners (MURLI 11 Dec): first team to reach each checkpoint's km. Same-day tie -> team whose crossing activity FINISHED first (start + elapsed), decided manually from Strava and recorded in CP_WIN.
+const CP_WIN={}; // e.g. 0:{team:"sd",at:"2026-12-20T07:41+05:30"}
+function cpWinner(i){const c=CPS[i];if(CP_WIN[i]){const w=CP_WIN[i];return {t:TEAMS.find(x=>x.id===w.team),at:w.at,exact:1}}
+  for(const u of DATA.updates){const hit=TEAMS.filter(t=>teamKm(u,t)>=c.km);if(hit.length===1)return {t:hit[0],at:u.at};if(hit.length>1)return {tie:hit,at:u.at}}return null}
+function cpWinHtml(i){const w=cpWinner(i);if(!w)return "";const d=new Date(w.at).toLocaleString("hi-IN",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit",timeZone:"Asia/Kolkata"});
+  return w.tie?`<div class="note" style="margin-top:6px;font-weight:700">⚖️ ${w.tie.map(t=>t.emoji+" "+t.name).join(" / ")} लगभग साथ पहुँचीं · Strava पर समय की जाँच जारी</div>`
+   :`<div class="note" style="margin-top:6px;font-weight:700;color:${w.t.color}">🏆 विजेता: ${w.t.emoji} ${w.t.name}<br><span style="font-weight:400">${w.exact?"पार किया":"पार किया (इस अपडेट तक)"}: ${d}</span></div>`}
+function renderCP(){document.getElementById("cpCards").innerHTML=CPS.map((c,i)=>{
   const prev=i?CPS[i-1]:null, wk=Math.round(((cutTime(c)-(prev?cutTime(prev):START))/864e5)/7), per=(c.km-(prev?prev.km:0))/wk;
-  return `<div class="cp" style="--c:${c.c}"><div class="n">${c.n}</div><div class="t">${c.name}</div><div class="k">${fmt(c.km)} km</div><div class="d">कट-ऑफ़: ${c.label}</div><div class="note">${wk} हफ़्ते · ≈ ${fmt(per)} km/हफ़्ता</div></div>`}).join("");
+  return `<div class="cp" style="--c:${c.c}"><div class="n">${c.n}</div><div class="t">${c.name}</div><div class="k">${fmt(c.km)} km</div><div class="d">कट-ऑफ़: ${c.label}</div><div class="note">${wk} हफ़्ते · ≈ ${fmt(per)} km/हफ़्ता</div>${cpWinHtml(i)}</div>`}).join("");}
+
 
 // ---- admin helper (open page with ?admin) ----
 if(/[?&]admin/.test(location.search)) document.getElementById("adminTab").classList.remove("hide");
