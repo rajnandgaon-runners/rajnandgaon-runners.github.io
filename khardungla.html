@@ -76,6 +76,10 @@ button:disabled{opacity:.5;cursor:wait}
 .cdN b{font-size:26px;opacity:.7}
 .cd.live{animation:cdp 1.2s ease-in-out infinite}@keyframes cdp{50%{filter:brightness(1.15)}}
 .wkt{font-size:13px;width:100%}.wkt th,.wkt td{padding:6px 3px}.wkt td:first-child,.wkt th:first-child{position:sticky;left:0;background:#fff;white-space:nowrap}
+.dlh{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.dlh button{border:1px solid #e5d8c6;background:#fff;border-radius:10px;padding:4px 12px;font-size:15px;cursor:pointer}.dlh button:disabled{opacity:.35}
+.dlt{border-top:5px solid var(--c);border-radius:12px;background:#fffdf9;padding:10px 12px;margin-top:12px}.dlt h3{margin:0 0 6px;display:flex;justify-content:space-between;color:var(--c);font-size:17px}.dlt h3 b{color:#222}
+.dlr{display:flex;justify-content:space-between;gap:6px;padding:5px 0;border-bottom:1px solid #f1ebe3;font-size:14px;align-items:center}.dlr .ch{flex:1;text-align:right;font-size:12px;color:#6b645c}.dlr .ch i{font-style:normal;background:#f7f2ec;border-radius:6px;padding:1px 6px;margin:1px 0 1px 4px;display:inline-block;white-space:nowrap}.dlr b{min-width:42px;text-align:right;color:var(--c)}
+.dli{font-size:12px;color:#9a928a;margin-top:6px}
 </style>
 </head>
 <body>
@@ -97,6 +101,7 @@ button:disabled{opacity:.5;cursor:wait}
   <div class="pendW" id="pendTop"></div>
   <div class="tabs">
     <button class="tab on" data-t="live">📍 लाइव स्थिति</button>
+    <button class="tab" data-t="today">📋 आज का लॉग</button>
     <button class="tab" data-t="weight">⚖️ वज़न</button>
     <button class="tab" data-t="team">👥 टीम</button>
     <button class="tab" data-t="runner">🏃 रनर</button>
@@ -122,6 +127,11 @@ button:disabled{opacity:.5;cursor:wait}
       <h2>⭐ टॉप 10 रनर</h2>
       <div id="top10"></div>
     </div>
+  </section>
+
+  <!-- TODAY LOG -->
+  <section id="t-today" class="hide">
+    <div class="card" id="dayLog"></div>
   </section>
 
   <!-- TEAM -->
@@ -403,8 +413,27 @@ function renderRunner(rs){
    <div class="note" style="margin-top:6px">${r.km>=r.target?'<span class="ok">🏅 टारगेट पूरा! मेडल पक्का।</span>':`टारगेट का ${fmt1(p)}% · ${fmt1(need)} km बाकी${dl>0?` · ≈ ${fmt1(need/Math.max(dl/7,1/7))} km/हफ़्ता`:""}`}</div></div>`;
   renderLog(r);
 }
+// Today's runner log (MURLI 12 Dec): per team, each runner's activities on the chosen day, from khardungla-activities.json (refreshes with each Strava update). Held activities hidden.
+let dayKey=null;
+function logDays(){const set=new Set();Object.values(ACTS||{}).forEach(L=>L.forEach(a=>set.add(a[0].slice(0,5))));return [...set].sort((a,b)=>logKey(a)<logKey(b)?-1:1)}
+function renderDay(){const el=document.getElementById("dayLog");if(!el)return;
+  if(ACTS===null){el.innerHTML='<h2>📋 आज का रनर लॉग</h2><div class="muted">लोड हो रहा है…</div>';return}
+  const days=logDays();if(!days.length){el.innerHTML='';return}
+  if(!dayKey||!days.includes(dayKey))dayKey=days[days.length-1];
+  const i=days.indexOf(dayKey),ck=logKey(KCUT_LOG),ic=t=>t==="Walk"?"🚶":t==="Hike"?"🥾":"🏃";
+  const ts=TEAMS.map(t=>{const rs=t.runners.map(([n])=>{let L=((ACTS[n])||[]).filter(a=>a[0].startsWith(dayKey));if(locked(n))L=L.filter(a=>logKey(a[0])<=ck);L=L.slice().sort((p,q)=>p[0]<q[0]?-1:1);return {n,L,km:L.reduce((s,a)=>s+a[1],0)}});
+    const act=rs.filter(r=>r.L.length).sort((a,b)=>b.km-a.km);return {t,act,idle:rs.filter(r=>!r.L.length),tot:act.reduce((s,r)=>s+r.km,0)}}).sort((a,b)=>b.tot-a.tot);
+  const all=ts.reduce((s,x)=>s+x.tot,0),last=DATA.updates.length?DATA.updates[DATA.updates.length-1].at:"";
+  const lt=last?new Date(last).toLocaleString("hi-IN",{timeZone:"Asia/Kolkata",day:"numeric",month:"short",hour:"numeric",minute:"2-digit"}):"";
+  el.innerHTML=`<div class="dlh"><h2 style="margin:0">📋 ${i===days.length-1?"आज का":""} रनर लॉग</h2><span><button id="dlPrev" ${i<=0?"disabled":""}>◀</button> <b>${logDate(dayKey)}</b> <button id="dlNext" ${i>=days.length-1?"disabled":""}>▶</button></span></div>
+  <div class="muted" style="margin-top:4px">कुल <b>${all.toFixed(1)} km</b> · ${ts.reduce((s,x)=>s+x.act.length,0)} रनर · आख़िरी अपडेट ${lt}</div>`+
+  ts.map((x,k)=>`<div class="dlt" style="--c:${x.t.color}"><h3><span>${["🥇","🥈","🥉","4️⃣"][k]} ${x.t.emoji} ${x.t.name}</span><b>${x.tot.toFixed(1)} km</b></h3>`+
+   (x.act.length?x.act.map((r,j)=>`<div class="dlr"><span>${j+1}. ${r.n}</span><span class="ch">${r.L.map(a=>`<i>${ic(a[2])} ${a[0].slice(6)||""} · ${a[1].toFixed(2)}</i>`).join("")}</span><b>${r.km.toFixed(1)}</b></div>`).join(""):'<div class="dli">अभी कोई एक्टिविटी नहीं</div>')+
+   (x.idle.length?`<div class="dli">बाकी: ${x.idle.map(r=>r.n).join(", ")}</div>`:"")+`</div>`).join("")+
+  `<div class="dli" style="margin-top:8px">🏃 रन · 🚶 वॉक · समय IST · हर Strava अपडेट के साथ ताज़ा होता है।</div>`}
+document.getElementById("dayLog").addEventListener("click",e=>{const d=logDays(),i=d.indexOf(dayKey);if(e.target.id==="dlPrev"&&i>0){dayKey=d[i-1];renderDay()}if(e.target.id==="dlNext"&&i<d.length-1){dayKey=d[i+1];renderDay()}});
 let ACTS=null;
-fetch("khardungla-activities.json?ts="+Date.now()).then(r=>r.ok?r.json():{runners:{}}).catch(()=>({runners:{}})).then(d=>{ACTS=d.runners||{};if(window._rs)renderWeek();const s=document.getElementById("runnerSel");if(s&&s.value&&window._rs)renderRunner(window._rs)});
+fetch("khardungla-activities.json?ts="+Date.now()).then(r=>r.ok?r.json():{runners:{}}).catch(()=>({runners:{}})).then(d=>{ACTS=d.runners||{};renderDay();if(window._rs)renderWeek();const s=document.getElementById("runnerSel");if(s&&s.value&&window._rs)renderRunner(window._rs)});
 const MON=["जन॰","फ़र॰","मार्च","अप्रैल","मई","जून","जुल॰","अग॰","सित॰","अक्टू॰","नव॰","दिस॰"];
 function logDate(t){const[m,dd]=t.slice(0,5).split("-");return `${+dd} ${MON[+m-1]}`+(t.length>6?` · ${t.slice(6)}`:"")}
 function renderLog(r){const el=document.getElementById("runnerLog");if(!el)return;
@@ -471,7 +500,7 @@ function renderAll(){
   renderHeader();renderRoute(states);renderStandings(states);renderTrend(states);
   const top=[...rs].sort((a,b)=>b.km-a.km).slice(0,10);
   document.getElementById("top10").innerHTML=DATA.updates.length?runnerTable(top,true):`<div class="empty">चैलेंज 7 दिसंबर से शुरू। पहला अपडेट सुबह 11 बजे।</div>`;
-  renderTeam(states,rs);renderWeek();renderCP();
+  renderTeam(states,rs);renderWeek();renderCP();renderDay();
   const sel=document.getElementById("runnerSel");
   if(!sel.options.length){sel.innerHTML=TEAMS.map(t=>`<optgroup label="${t.emoji} ${t.name}">`+t.runners.map(r=>`<option>${esc(r[0])}</option>`).join("")+`</optgroup>`).join("");
     const saved=localStorage.getItem("kh_runner"); if(saved&&RUNNERS.some(r=>r.name===saved)) sel.value=saved;}
