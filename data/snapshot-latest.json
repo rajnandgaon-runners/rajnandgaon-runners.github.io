@@ -97,6 +97,27 @@
    "key": "act-21314559718",
    "type": "Walk",
    "date": "12-12 06:18"
+  },
+  {
+   "who": "Devesh Khandelwal",
+   "km": 0.51,
+   "key": "manual-devesh-post-51134992",
+   "type": "Walk",
+   "date": "12-12 05:43"
+  },
+  {
+   "who": "Devesh Khandelwal",
+   "km": 2.63,
+   "key": "manual-devesh-post-51134984",
+   "type": "Walk",
+   "date": "12-12 07:26"
+  },
+  {
+   "who": "Devesh Khandelwal",
+   "km": 12.13,
+   "key": "manual-devesh-post-51134973",
+   "type": "Run",
+   "date": "12-12 05:49"
   }
  ]
 }
