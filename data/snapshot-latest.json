@@ -1,7 +1,43 @@
 {
- "at": "2026-12-14T00:45+05:30",
+ "at": "2026-12-14T12:20+05:30",
  "this_week": {
-  "Murli Khandelwal": 2.2
+  "Satpal Singh Kanjwani 🇮🇳": 28.1,
+  "Manoj Kumar Sharma": 23.4,
+  "Priyanka S": 21.2,
+  "RAVI GOLCHHA": 16,
+  "Rahul Bohra": 12.5,
+  "Girdhari Lal Panjwani": 11.3,
+  "Chandrabhushan Gaydhane": 11.2,
+  "Manjusha Agrawal Chopda": 11.1,
+  "Mamta Raicha": 10.7,
+  "Atul Raicha": 10.1,
+  "Mahesh Bajaj": 10.1,
+  "Navin Tiwari": 10.1,
+  "Nikket Kumarr Jain": 10.1,
+  "Nikunj Singhal": 10,
+  "Saurabh Agrawal": 9.2,
+  "Lokesh Agrawal": 7.1,
+  "Vikas Yadav": 7,
+  "Shailendra awchat": 6.3,
+  "Krupa Thakker": 6.2,
+  "Dr. Pawan Jethani RUNAHOLICS": 6.1,
+  "Nimish Thakker": 6,
+  "Arpit Jain": 6,
+  "Sandhya Rajesh Sahu": 5.2,
+  "Rajesh Sahu 🏃 🚴 🇮🇳": 5.2,
+  "Jitendra Sharma": 5.1,
+  "SUMIT CHANDWANI": 5.1,
+  "Raja Ostwal": 5,
+  "Vinita Tiwari": 5,
+  "Vinay Jain": 5,
+  "Sonal Agrawal": 3.5,
+  "Pankaj Shrirange": 3.1,
+  "Nilesh Jain": 2.6,
+  "Murli Khandelwal": 2.2,
+  "Greaty Singh 🇮🇳": 2.1,
+  "Dr Shirish Agrawal": 2,
+  "Prateek Khandelwal": 1.2,
+  "gaurav parakh": 1
  },
  "last_week": {
   "Manoj Kumar Sharma": 178.3,
@@ -18,7 +54,7 @@
   "Girdhari Lal Panjwani": 71.7,
   "Mamta Raicha": 70.4,
   "Lokesh Agrawal": 68.7,
-  "Priyanka S": 65.2,
+  "Priyanka S": 67.3,
   "Manjusha Agrawal Chopda": 64.9,
   "Jayesh Kothari": 61.3,
   "Jitendra Sharma": 60,
@@ -59,6 +95,7 @@
   "Raju Nahata": 24.9,
   "Arpit Parakh": 23.3,
   "Vineet Raicha": 23.3,
+  "Prateek Khandelwal": 20.3,
   "Divesh Raicha": 20.1,
   "Hardeep Kaur🇮🇳": 19.7,
   "Anushka Jain": 18.4,
@@ -69,7 +106,6 @@
   "Mrinal Choubey": 15.8,
   "Kaushal Sharma": 12,
   "Jasvinder Singh": 11.7,
-  "Prateek Khandelwal": 10.2,
   "Resham Sharma": 10,
   "SUMIT CHANDWANI": 9.4,
   "devesh khandelwal": 8.3,
@@ -83,46 +119,39 @@
  },
  "extra": [
   {
-   "who": "Sandhya Rajesh Sahu",
-   "km": 3.03,
-   "key": "act-21334154230",
+   "who": "Raju Nahata",
+   "km": 5.5,
+   "key": "act-21338168723",
    "type": "Walk",
-   "date": "12-13 21:32"
+   "date": "12-14 07:16"
   },
   {
-   "who": "Rajesh Sahu 🏃 🚴 🇮🇳",
-   "km": 3.03,
-   "key": "act-21334145458",
+   "who": "Prabhjyot Singh",
+   "km": 4.15,
+   "key": "act-21338439543",
    "type": "Walk",
-   "date": "12-13 21:32"
+   "date": "12-14 06:37"
   },
   {
-   "who": "Vinod Pawar",
-   "km": 1.51,
-   "key": "act-21334005731",
+   "who": "Ram Thakkar",
+   "km": 5.51,
+   "key": "act-21338358484",
    "type": "Walk",
-   "date": "12-13 21:37"
+   "date": "12-14 08:25"
   },
   {
-   "who": "Sandhya Rajesh Sahu",
-   "km": 4.02,
-   "key": "act-21333303689",
+   "who": "Omprakash Sahu",
+   "km": 3.05,
+   "key": "act-21338670434",
    "type": "Walk",
-   "date": "12-13 20:16"
+   "date": "12-14 07:46"
   },
   {
-   "who": "Rajesh Sahu 🏃 🚴 🇮🇳",
-   "km": 5.0,
-   "key": "act-21333303919",
+   "who": "Vikas Yadav",
+   "km": 3.0,
+   "key": "act-21338211179",
    "type": "Walk",
-   "date": "12-13 20:13"
-  },
-  {
-   "who": "devesh khandelwal",
-   "km": 2.31,
-   "key": "act-21334275876",
-   "type": "Walk",
-   "date": "12-13 21:54"
+   "date": "12-14 07:32"
   }
  ]
 }

@@ -519,7 +519,7 @@ document.body.addEventListener("click",e=>{const g=e.target.closest("[data-wname
   const a=e.target.closest("[data-runner]");if(a){e.preventDefault();const sel=document.getElementById("runnerSel");sel.value=a.dataset.runner;localStorage.setItem("kh_runner",sel.value);renderRunner(window._rs);show("runner");scrollTo(0,0)}});
 
 // Checkpoint winners (MURLI 11 Dec): first team to reach each checkpoint's km. Same-day tie -> team whose crossing activity FINISHED first (start + elapsed), decided manually from Strava and recorded in CP_WIN.
-const CP_WIN={}; // e.g. 0:{team:"sd",at:"2026-12-20T07:41+05:30"}
+const CP_WIN={0:{team:"nb",at:"2026-12-14T05:21+05:30"}}; // North Pullu: Nubra, Pankaj run finished 05:20:52 (Sindhu 09:15, Zanskar 09:52 same day). e.g. 0:{team:"sd",at:"2026-12-20T07:41+05:30"}
 function cpWinner(i){const c=CPS[i];if(CP_WIN[i]){const w=CP_WIN[i];return {t:TEAMS.find(x=>x.id===w.team),at:w.at,exact:1}}
   for(const u of DATA.updates){const hit=TEAMS.filter(t=>teamKm(u,t)>=c.km);if(hit.length===1)return {t:hit[0],at:u.at};if(hit.length>1)return {tie:hit,at:u.at}}return null}
 function cpWinHtml(i){const w=cpWinner(i);if(!w)return "";const d=new Date(w.at).toLocaleString("hi-IN",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit",timeZone:"Asia/Kolkata"});
