@@ -1,43 +1,53 @@
 {
- "at": "2026-12-14T12:20+05:30",
+ "at": "2026-12-14T21:01+05:30",
  "this_week": {
   "Satpal Singh Kanjwani 🇮🇳": 28.1,
   "Manoj Kumar Sharma": 23.4,
   "Priyanka S": 21.2,
+  "Manjusha Agrawal Chopda": 18.4,
+  "Navin Tiwari": 17.1,
   "RAVI GOLCHHA": 16,
   "Rahul Bohra": 12.5,
   "Girdhari Lal Panjwani": 11.3,
   "Chandrabhushan Gaydhane": 11.2,
-  "Manjusha Agrawal Chopda": 11.1,
   "Mamta Raicha": 10.7,
   "Atul Raicha": 10.1,
   "Mahesh Bajaj": 10.1,
-  "Navin Tiwari": 10.1,
   "Nikket Kumarr Jain": 10.1,
   "Nikunj Singhal": 10,
   "Saurabh Agrawal": 9.2,
+  "Shailendra awchat": 8.3,
+  "Sonal Raicha": 8,
+  "Arpit Jain": 7.7,
+  "Nikita Tiwari": 7.5,
   "Lokesh Agrawal": 7.1,
   "Vikas Yadav": 7,
-  "Shailendra awchat": 6.3,
+  "Vinay Sahu": 6.3,
+  "Jitendra Sharma": 6.2,
   "Krupa Thakker": 6.2,
   "Dr. Pawan Jethani RUNAHOLICS": 6.1,
   "Nimish Thakker": 6,
-  "Arpit Jain": 6,
   "Sandhya Rajesh Sahu": 5.2,
   "Rajesh Sahu 🏃 🚴 🇮🇳": 5.2,
-  "Jitendra Sharma": 5.1,
   "SUMIT CHANDWANI": 5.1,
   "Raja Ostwal": 5,
+  "Naveen Jain": 5,
   "Vinita Tiwari": 5,
+  "Divesh Raicha": 5,
   "Vinay Jain": 5,
+  "Arpit Parakh": 4,
   "Sonal Agrawal": 3.5,
   "Pankaj Shrirange": 3.1,
   "Nilesh Jain": 2.6,
   "Murli Khandelwal": 2.2,
+  "🇮🇳Gagan Deep Singh🇮🇳": 2.1,
   "Greaty Singh 🇮🇳": 2.1,
   "Dr Shirish Agrawal": 2,
   "Prateek Khandelwal": 1.2,
-  "gaurav parakh": 1
+  "Anshita Agrawal": 1,
+  "gaurav parakh": 1,
+  "Jitendra Ganshani": 0.5,
+  "Suraj Gupta 🇮🇳": 0.3
  },
  "last_week": {
   "Manoj Kumar Sharma": 178.3,
@@ -80,7 +90,7 @@
   "Prabhjyot Singh": 35.5,
   "Rahul Bohra": 35,
   "Vinay Jain": 34.4,
-  "Ankit Aadi Sharma": 34,
+  "Ankit Aadi Sharma": 38,
   "KUSHAL KOTHARI": 33.1,
   "Sukhvinder Bhatia": 33,
   "Vikas Yadav": 32.9,
@@ -119,39 +129,25 @@
  },
  "extra": [
   {
-   "who": "Raju Nahata",
-   "km": 5.5,
-   "key": "act-21338168723",
+   "who": "Vinod Pawar",
+   "km": 3.02,
+   "key": "act-21343087858",
    "type": "Walk",
-   "date": "12-14 07:16"
+   "date": "12-14 20:11"
   },
   {
-   "who": "Prabhjyot Singh",
-   "km": 4.15,
-   "key": "act-21338439543",
+   "who": "Danish Ali",
+   "km": 2.1,
+   "key": "act-21342349169",
    "type": "Walk",
-   "date": "12-14 06:37"
+   "date": "12-14 18:55"
   },
   {
-   "who": "Ram Thakkar",
-   "km": 5.51,
-   "key": "act-21338358484",
+   "who": "Danish Ali",
+   "km": 2.51,
+   "key": "act-21341712000",
    "type": "Walk",
-   "date": "12-14 08:25"
-  },
-  {
-   "who": "Omprakash Sahu",
-   "km": 3.05,
-   "key": "act-21338670434",
-   "type": "Walk",
-   "date": "12-14 07:46"
-  },
-  {
-   "who": "Vikas Yadav",
-   "km": 3.0,
-   "key": "act-21338211179",
-   "type": "Walk",
-   "date": "12-14 07:32"
+   "date": "12-14 17:36"
   }
  ]
 }
