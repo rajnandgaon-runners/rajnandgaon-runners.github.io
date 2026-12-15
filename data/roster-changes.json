@@ -1,0 +1,15 @@
+{
+ "Murli Khandelwal": {
+  "team": "nb",
+  "until": "2026-12-15T11:30+05:30",
+  "until_log": "12-15 11:30",
+  "note": "MURLI 15 Dec: replaced by Alok Khandelwal; km up to the 15 Dec 11 AM update stay in Nubra"
+ },
+ "Alok Khandelwal": {
+  "team": "nb",
+  "from": "2026-12-15T11:30+05:30",
+  "from_log": "12-15 11:30",
+  "note": "MURLI 15 Dec: joins Nubra in place of Murli; counts km after the 15 Dec 11 AM update",
+  "base": 2.0
+ }
+}

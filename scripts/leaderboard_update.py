@@ -23,6 +23,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PAGE = os.path.join(ROOT, "khardungla.html")
 DATA = os.path.join(ROOT, "khardungla-data.json")
 WEEKS = os.path.join(ROOT, "data", "leaderboard-weeks.json")
+RC = os.path.join(ROOT, "data", "roster-changes.json")
 EXTRA = os.path.join(ROOT, "data", "extra-ledger.json")
 NAMES = os.path.join(ROOT, "data", "strava-names.json")
 START = datetime.fromisoformat("2026-12-07T00:00+05:30")
@@ -129,6 +130,19 @@ def main(path):
                       + sum(x["km"] for x in extra.values() if x["runner"] == n), 1) for n in names}
 
     data = load(DATA, {"updates": []})
+    # Roster changes (data/roster-changes.json), e.g. MURLI 15 Dec: Murli's km up to
+    # "until" stay in his team, nothing after; Alok counts only km added after "from".
+    rc = load(RC, {})
+    for n, c in rc.items():
+        if n not in total:
+            continue
+        if c.get("until") and at > datetime.fromisoformat(c["until"]):
+            prev = [u for u in data["updates"] if datetime.fromisoformat(u["at"]) <= datetime.fromisoformat(c["until"])]
+            total[n] = prev[-1]["km"].get(n, 0) if prev else 0
+        if c.get("from"):
+            if "base" not in c:
+                c["base"] = total[n]; save(RC, rc)
+            total[n] = round(max(0, total[n] - c["base"]), 1)
     data["updates"].append({"at": snap["at"], "km": total})
     save(DATA, data); save(WEEKS, weeks); save(EXTRA, extra)
     print(f"Update {snap['at']}: team-runner km total {sum(total.values()):.1f}, {sum(1 for v in total.values() if v)} runners with km")

@@ -495,5 +495,54 @@
   "type": "Walk",
   "added": "2026-12-14T21:01+05:30",
   "date": "12-14 17:36"
+ },
+ "act-21349874540": {
+  "runner": "Omprakash Sahu",
+  "km": 5.17,
+  "type": "Walk",
+  "added": "2026-12-15T11:01+05:30",
+  "date": "12-15 08:28"
+ },
+ "act-21349670934": {
+  "runner": "Ram Thakkar",
+  "km": 9.0,
+  "type": "Walk",
+  "added": "2026-12-15T11:01+05:30",
+  "date": "12-15 07:42"
+ },
+ "act-21348948594": {
+  "runner": "Sandhya Rajesh Sahu",
+  "km": 2.55,
+  "type": "Walk",
+  "added": "2026-12-15T11:01+05:30",
+  "date": "12-15 06:30"
+ },
+ "act-21349049534": {
+  "runner": "Devesh Khandelwal",
+  "km": 1.08,
+  "type": "Walk",
+  "added": "2026-12-15T11:01+05:30",
+  "date": "12-15 07:05"
+ },
+ "act-21343429977": {
+  "runner": "Rajesh Sahu",
+  "km": 3.73,
+  "type": "Walk",
+  "added": "2026-12-15T11:01+05:30",
+  "date": "12-14 20:36"
+ },
+ "act-21346076294": {
+  "runner": "Sandhya Rajesh Sahu",
+  "km": 5.01,
+  "type": "Walk",
+  "added": "2026-12-15T11:01+05:30",
+  "date": "12-14 20:19"
+ },
+ "act-21344298274": {
+  "runner": "Mamta Raicha",
+  "km": 3.33,
+  "type": "Walk",
+  "added": "2026-12-15T11:01+05:30",
+  "date": "12-14 22:15"
  }
 }

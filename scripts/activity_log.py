@@ -34,6 +34,12 @@ def main(path=None):
         if k.startswith("act-") and k[4:] in feed:
             continue  # walk already listed from the feed
         out.setdefault(x["runner"], []).append([x.get("date") or x["added"][5:16].replace("T", " "), x["km"], x.get("type", "Walk"), k[4:] if k.startswith("act-") else ""])
+    lk = lambda t: ("1" if t < "07" else "0") + t  # MM-DD HH:MM, Jan sorts after Dec
+    for n, c in load(os.path.join(ROOT, "data", "roster-changes.json"), {}).items():
+        if n in out and c.get("until_log"):
+            out[n] = [e for e in out[n] if lk(e[0]) <= lk(c["until_log"])]
+        if n in out and c.get("from_log"):
+            out[n] = [e for e in out[n] if lk(e[0]) > lk(c["from_log"])]
     for v in out.values():
         v.sort(key=lambda e: e[0], reverse=True)
     save(OUT, {"runners": out})
