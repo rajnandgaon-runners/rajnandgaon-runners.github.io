@@ -1,11 +1,11 @@
 {
- "at": "2026-12-17T14:30+05:30",
+ "at": "2026-12-17T21:30+05:30",
  "this_week": {
   "Manoj Kumar Sharma": 65.5,
   "Girdhari Lal Panjwani": 46.7,
-  "Manjusha Agrawal Chopda": 46.1,
+  "Manjusha Agrawal Chopda": 56.1,
   "Mamta Raicha": 42,
-  "Arpit Jain": 41.6,
+  "Arpit Jain": 44.1,
   "Sonal Raicha": 40.7,
   "Neeraj Hariharno": 39.7,
   "Satpal Singh Kanjwani 🇮🇳": 39.2,
@@ -19,19 +19,19 @@
   "Vinay Sahu": 32.1,
   "Ankit Aadi Sharma": 30,
   "Saurabh Agrawal": 28,
-  "Suraj Gupta 🇮🇳": 27.6,
+  "Suraj Gupta 🇮🇳": 30.8,
   "Pankaj Shrirange": 27.6,
   "Jitendra Sharma": 24.9,
   "Nikket Kumarr Jain": 24.7,
   "Durgesh Shukla": 24.1,
   "Vikas Yadav": 23.2,
-  "Shailendra awchat": 22.9,
+  "Shailendra awchat": 28.5,
   "🇮🇳Gagan Deep Singh🇮🇳": 22.4,
   "Priyanka S": 22.3,
-  "Chandrabhushan Gaydhane": 21.7,
+  "Chandrabhushan Gaydhane": 26.9,
   "Akash Jain": 20.2,
   "Dr. Pawan Jethani RUNAHOLICS": 19.9,
-  "Prateek Khandelwal": 19.6,
+  "Prateek Khandelwal": 24.9,
   "Krupa Thakker": 19.1,
   "Jitendra Ganshani": 18.4,
   "Raja Ostwal": 18.2,
@@ -46,7 +46,7 @@
   "Sandhya Rajesh Sahu": 15,
   "gaurav parakh": 13.9,
   "versha sharma": 12.7,
-  "Vinita Tiwari": 12.5,
+  "Vinita Tiwari": 13.6,
   "Rahul Bohra": 12.5,
   "Anshu@Kunal Sharma": 12.3,
   "Raju Nahata": 12.1,
@@ -75,81 +75,39 @@
  },
  "extra": [
   {
-   "who": "Raju Nahata",
-   "km": 5.51,
-   "key": "act-21373263772",
-   "type": "Walk",
-   "date": "12-17 07:25"
-  },
-  {
-   "who": "Rahul Bohra",
-   "km": 2.52,
-   "key": "act-21373617888",
-   "type": "Walk",
-   "date": "12-17 08:25"
-  },
-  {
-   "who": "Vikas Yadav",
-   "km": 10.01,
-   "key": "act-21373253685",
-   "type": "Walk",
-   "date": "12-17 06:30"
-  },
-  {
-   "who": "Ram Thakkar",
-   "km": 5.01,
-   "key": "act-21373291447",
-   "type": "Walk",
-   "date": "12-17 07:47"
-  },
-  {
-   "who": "Anshu Bagga",
-   "km": 7.99,
-   "key": "act-21373161592",
-   "type": "Walk",
-   "date": "12-17 07:15"
-  },
-  {
-   "who": "Omprakash Sahu",
-   "km": 5.09,
-   "key": "act-21373155604",
-   "type": "Walk",
-   "date": "12-17 07:09"
-  },
-  {
-   "who": "devesh khandelwal",
-   "km": 1.1,
-   "key": "act-21372556991",
-   "type": "Walk",
-   "date": "12-17 06:12"
-  },
-  {
    "who": "Sandhya Rajesh Sahu",
-   "km": 5.66,
-   "key": "act-21367618735",
+   "km": 4.4,
+   "key": "act-21378587026",
    "type": "Walk",
-   "date": "12-16 20:20"
+   "date": "12-17 20:17"
+  },
+  {
+   "who": "Prabhjyot Singh",
+   "km": 4,
+   "key": "act-21377837747",
+   "type": "Walk",
+   "date": "12-17 18:38"
   },
   {
    "who": "Vinod Pawar",
-   "km": 3.02,
-   "key": "act-21367521460",
+   "km": 3.19,
+   "key": "act-21377709202",
    "type": "Walk",
-   "date": "12-16 20:48"
-  },
-  {
-   "who": "Rajesh Sahu",
-   "km": 2,
-   "key": "act-21367721045",
-   "type": "Walk",
-   "date": "12-16 20:31"
+   "date": "12-17 18:55"
   },
   {
    "who": "Mamta Raicha",
-   "km": 4.44,
-   "key": "act-21367515769",
+   "km": 3.33,
+   "key": "act-21377644277",
    "type": "Walk",
-   "date": "12-16 20:31"
+   "date": "12-17 18:31"
+  },
+  {
+   "who": "Alok Khandelwal",
+   "km": 2.13,
+   "key": "act-21375332162",
+   "type": "Walk",
+   "date": "12-17 14:36"
   }
  ]
 }
