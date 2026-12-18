@@ -9,7 +9,7 @@ Output: {"runners": {roster name: [[ "MM-DD HH:MM", km, type, id ]...]}} newest 
 """
 import json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from leaderboard_update import ROOT, load, save, roster, match, NAMES, EXTRA
+from leaderboard_update import ROOT, load, save, roster, match, NAMES, EXTRA, rule_status
 
 FEED = os.path.join(ROOT, "data", "activity-feed.json")
 OUT = os.path.join(ROOT, "khardungla-activities.json")
@@ -22,18 +22,26 @@ def main(path=None):
             p = line.rstrip("\n").split("|")
             if len(p) >= 4 and p[0].strip():
                 feed[p[0]] = {"who": p[1], "t": p[2], "km": float(p[3] or 0), "type": p[4] if len(p) > 4 else ""}
+                if len(p) > 5 and p[5].strip():
+                    feed[p[0]]["el"] = int(float(p[5]))  # elapsed seconds (11 PM rule)
         save(FEED, feed)
     names, mapping = roster(), load(NAMES, {})
     out, unknown = {}, set()
+    rs = rule_status(names, mapping, feed=feed)
+
+    def entry(k, t, km, typ, sid):
+        st = rs.get(k, (0, 0, 0, ""))[3]
+        # not counted (MURLI 18 Dec rules): km 0 so every sum in the app stays right; [4]=reason, [5]=real km
+        return [t, 0, typ, sid, st, round(km, 2)] if st else [t, round(km, 2), typ, sid]
     for i, a in feed.items():
         r = match(a["who"], names, mapping)
         if not r:
             unknown.add(a["who"]); continue
-        out.setdefault(r, []).append([a["t"], round(a["km"], 2), a["type"] or "Run", i])
+        out.setdefault(r, []).append(entry(i, a["t"], a["km"], a["type"] or "Run", i))
     for k, x in load(EXTRA, {}).items():
         if k.startswith("act-") and k[4:] in feed:
             continue  # walk already listed from the feed
-        out.setdefault(x["runner"], []).append([x.get("date") or x["added"][5:16].replace("T", " "), x["km"], x.get("type", "Walk"), k[4:] if k.startswith("act-") else ""])
+        out.setdefault(x["runner"], []).append(entry(k, x.get("date") or x["added"][5:16].replace("T", " "), x["km"], x.get("type", "Walk"), k[4:] if k.startswith("act-") else ""))
     lk = lambda t: ("1" if t < "07" else "0") + t  # MM-DD HH:MM, Jan sorts after Dec
     for n, c in load(os.path.join(ROOT, "data", "roster-changes.json"), {}).items():
         if n in out and c.get("until_log"):
