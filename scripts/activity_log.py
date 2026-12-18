@@ -24,6 +24,10 @@ def main(path=None):
                 feed[p[0]] = {"who": p[1], "t": p[2], "km": float(p[3] or 0), "type": p[4] if len(p) > 4 else ""}
                 if len(p) > 5 and p[5].strip():
                     feed[p[0]]["el"] = int(float(p[5]))  # elapsed seconds (11 PM rule)
+    # activities MURLI ruled out (e.g. 18 Dec: Hardeep's 10 h 51 min recording)
+    for i in load(os.path.join(ROOT, "data", "excluded-activities.json"), {}):
+        feed.pop(i, None)
+    if path:
         save(FEED, feed)
     names, mapping = roster(), load(NAMES, {})
     out, unknown = {}, set()
