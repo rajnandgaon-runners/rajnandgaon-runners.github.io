@@ -741,7 +741,9 @@ function dtBuildRender(){const box=document.getElementById("dtBuild"),w=dtCurW()
     fetch(SHEET_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({dataType:"khardungla_dream",week:w,name,mobile:mob,picks})}).then(()=>{
       localStorage.setItem("kh_dt_me",JSON.stringify({name,mob}));localStorage.setItem("kh_dt_w"+w,JSON.stringify({name,picks}));
       msg.innerHTML=`<span class="ok">✅ "${esc(dtName(name))}" सेव हो गई! रविवार रात तक बदल सकते हैं।</span>`;
-      setTimeout(()=>{delete DT.data[w];dtLoad(w)},4000);setTimeout(()=>{b.disabled=false},6000);
+      const D=DT.data[w];if(D&&!D.locked){D.entries=D.entries.filter(x=>x.name!==name);D.entries.push({name,at:Date.now(),carried:0,picks:null})}
+      DT.week=w;dtRender();document.getElementById("dtBoard").closest(".card").scrollIntoView({behavior:"smooth"});
+      setTimeout(()=>{dtLoad(w)},4000);setTimeout(()=>{dtLoad(w)},15000);setTimeout(()=>{b.disabled=false},6000);
     }).catch(()=>{b.disabled=false;msg.innerHTML='<span class="bad">सेव नहीं हुआ, फिर कोशिश करें।</span>'})});
   const go=()=>{if(DATA.updates.length){dtRender();const w=dtCurW();dtLoad(Math.max(DT_FIRST,w+1));if(w>=DT_FIRST)dtLoad(w)}else setTimeout(go,500)};go();
   setInterval(()=>{if(!document.getElementById("t-dream").classList.contains("hide"))dtRender()},60000);
