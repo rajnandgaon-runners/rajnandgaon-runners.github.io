@@ -190,7 +190,7 @@ button:disabled{opacity:.5;cursor:wait}
     </div>
     <div class="card hide" id="dtBuild">
       <h2>✍️ अपनी ड्रीम टीम बनाइए</h2>
-      <p class="muted" style="margin-top:0">हर टीम से 4 रनर: <b>2 टॉप 10 (🅰️) से</b> और <b>2 बाकी (🅱️) से</b>। कुल 16 रनर। कोई भी खेल सकता है, रनर भी, परिवार और दोस्त भी।</p>
+      <p class="muted" style="margin-top:0">4 लिस्ट (A, B, C, D), हर लिस्ट से <b>2 रनर</b>, कुल <b>8 रनर</b>, <b>70 क्रेडिट</b> के बजट में। कोई भी खेल सकता है, रनर भी, परिवार और दोस्त भी।</p>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">
         <input id="dtName" placeholder="आपका नाम (जैसे Abhay Jain)" maxlength="40">
         <input id="dtMob" placeholder="मोबाइल (10 अंक)" inputmode="numeric" maxlength="10">
@@ -198,19 +198,19 @@ button:disabled{opacity:.5;cursor:wait}
       <div class="muted" style="font-size:13px;margin-bottom:8px">टीम का नाम: <b id="dtTeamName">ड्रीम टीम …</b> · मोबाइल किसी को नहीं दिखेगा, सिर्फ़ एक टीम प्रति मोबाइल।</div>
       <div id="dtPick"></div>
       <div style="position:sticky;bottom:0;background:var(--card);padding:10px 0;border-top:1px solid var(--line);margin-top:8px">
-        <button class="btnx" id="dtSave" style="background:#ea580c">💾 ड्रीम टीम सेव करें</button> <b id="dtCount">0/16</b> <span id="dtMsg" class="muted"></span>
+        <button class="btnx" id="dtSave" style="background:#ea580c">💾 ड्रीम टीम सेव करें</button> <b id="dtCount">0/8</b> <span id="dtMsg" class="muted"></span>
       </div>
     </div>
     <div class="card"><h2>📜 ड्रीम टीम के नियम</h2>
       1. <b>हर हफ़्ता नया गेम</b>, सोमवार से रविवार। पहला गेम: <b>21–27 दिसंबर</b>।<br>
-      2. हर टीम (पैंगोंग, नुब्रा, ज़ांस्कर, सिंधु) से 4 रनर चुनें: 2 अपनी टीम के टॉप 10 (🅰️) से, 2 बाकी रनर (🅱️) से।<br>
-      3. 🅰️/🅱️ ग्रुप शनिवार सुबह 11 बजे के अपडेट पर तय होते हैं (7 दिसंबर से कुल km के हिसाब से)।<br>
+      2. सभी टीमों के रनर 4 लिस्ट में: <b>A</b> = हर टीम के टॉप 5, <b>B</b> = रैंक 6–10, <b>C</b> = रैंक 11–15, <b>D</b> = रैंक 16 और नीचे। हर लिस्ट से 2 रनर चुनें, कुल 8।<br>
+      3. 💰 <b>70 क्रेडिट का बजट</b>: हर लिस्ट में रनर की क़ीमत 6 से 12 क्रेडिट (लिस्ट में जितने ज़्यादा km, उतना महँगा)। सारे स्टार एक साथ नहीं ले सकते! लिस्ट और क़ीमत शनिवार सुबह 11 बजे के अपडेट पर तय होती हैं (7 दिसंबर से कुल km के हिसाब से)।<br>
       4. टीम बनाने का समय: <b>शनिवार 11 बजे के अपडेट से रविवार रात 11:59 तक</b>। सोमवार से टीम लॉक।<br>
       5. सबकी टीमें सोमवार को लॉक होने के बाद ही दिखेंगी, ताकि कोई कॉपी न कर सके।<br>
-      6. स्कोर = आपके 16 रनरों के उस हफ़्ते (सोम–रवि) के km, चैलेंज के नियमों के हिसाब से (रोज़ एक एक्टिविटी, वज़न का नियम वगैरह)।<br>
+      6. स्कोर = आपके 8 रनरों के उस हफ़्ते (सोम–रवि) के km, चैलेंज के नियमों के हिसाब से (रोज़ एक एक्टिविटी, वज़न का नियम वगैरह)।<br>
       7. रोज़ 11 बजे और 9 बजे के अपडेट के साथ लाइव लीडरबोर्ड। फ़ाइनल नतीजा अगले सोमवार 11 बजे के अपडेट के बाद।<br>
       8. नई टीम न बनाई तो पिछले हफ़्ते की टीम अपने-आप अगले हफ़्ते भी खेलेगी। बीच में कोई भी जुड़ सकता है, गेम अगले सोमवार से गिना जाएगा।<br>
-      9. बराबरी पर: जिसके 🅱️ रनरों के km ज़्यादा, वह आगे। फिर भी बराबर तो पहले टीम बनाने वाला आगे।
+      9. बराबरी पर: जिसके C + D लिस्ट वाले रनरों के km ज़्यादा, वह आगे। फिर भी बराबर तो पहले टीम बनाने वाला आगे।
     </div>
   </section>
 
@@ -674,8 +674,11 @@ const dtName=n=>"ड्रीम टीम "+n;
 let DT={week:null,data:{},ready:false,sel:{}};
 // Pools are frozen at the Saturday 11 AM update before the week (first update at/after Sat 9 AM IST).
 function dtFreezeU(w){const s=dtStart(w);return DATA.updates.find(u=>{const t=Date.parse(u.at);return t>=s-39*36e5&&t<s})||null}
-function dtPools(w){const u=dtFreezeU(w);if(!u)return null;const P={};
-  TEAMS.forEach(t=>{const rs=t.runners.map(r=>r[0]).filter(n=>!DT_OUT.includes(n)).map(n=>({n,km:kmAt(u,n)})).sort((a,b)=>b.km-a.km);P[t.id]={A:rs.slice(0,10),B:rs.slice(10)}});return {u,P}}
+const DT_L=["A","B","C","D"],DT_LN={A:"टीम के टॉप 5",B:"रैंक 6–10",C:"रैंक 11–15",D:"रैंक 16+"};
+const DT_CREDITS=true,DT_BUDGET=70;           // Dream11-style: price 6-12 credits by km rank within its list, 70 credits for 8 picks
+function dtPools(w){const u=dtFreezeU(w);if(!u)return null;const L={A:[],B:[],C:[],D:[]},all=[];
+  TEAMS.forEach(t=>{t.runners.map(r=>r[0]).filter(n=>!DT_OUT.includes(n)).map(n=>({n,km:kmAt(u,n),t})).sort((a,b)=>b.km-a.km).forEach((r,i)=>{L[DT_L[Math.min(3,Math.floor(i/5))]].push(r);all.push(r)})});
+  DT_L.forEach(k=>{L[k].sort((a,b)=>b.km-a.km);L[k].forEach((r,i)=>r.price=6+Math.round(6*(1-i/Math.max(1,L[k].length-1))))});const price={};all.forEach(r=>price[r.n]=r.price);return {u,L,price}}
 function dtOpen(w){return !!dtFreezeU(w)&&Date.now()<dtStart(w)}
 // One runner's counted km in week w (same numbers as the team's weekly sheet).
 function dtRunKm(n,w){const s=wkStart(w),days=[...Array(7)].map((_,i)=>dkey(new Date(s.getTime()+i*864e5)));
@@ -683,7 +686,7 @@ function dtRunKm(n,w){const s=wkStart(w),days=[...Array(7)].map((_,i)=>dkey(new 
   let k=L.filter(a=>days.includes(a[0].slice(0,5))).reduce((x,a)=>x+a[1],0);
   if(w===nowWeek()){const last=DATA.updates[DATA.updates.length-1],all=L.reduce((x,a)=>x+a[1],0),o=kmAt(last,n)-all;if(o>=0.05)k+=o}
   return k}
-function dtScore(e,w){let tot=0,b=0;(e.picks||[]).forEach((n,i)=>{const k=dtRunKm(n,w);tot+=k;if(i%4>=2)b+=k});return {tot,b}}
+function dtScore(e,w){let tot=0,b=0;(e.picks||[]).forEach((n,i)=>{const k=dtRunKm(n,w);tot+=k;if(i>=4)b+=k});return {tot,b}}
 function dtLoad(w){if(!SHEET_URL)return;fetch(SHEET_URL+"?type=kh_dream&week="+w+"&ts="+Date.now()).then(r=>r.json()).then(d=>{if(d&&d.status==="ok"){DT.data[w]=d;DT.ready=true;dtRender()}}).catch(()=>{})}
 function dtRender(){const el=document.getElementById("dtBoard");if(!el||!DATA.updates.length)return;
   const cw=dtCurW(),last=Math.max(DT_FIRST,cw+1),weeks=[];for(let w=DT_FIRST;w<=last;w++)weeks.push(w);
@@ -706,32 +709,34 @@ function dtRender(){const el=document.getElementById("dtBoard");if(!el||!DATA.up
     (top.length?`<div class="note" style="margin-top:10px;font-size:14px">⭐ सबसे ज़्यादा चुने गए: ${top.map(([n,c])=>`${esc(shortN(n))} (${c})`).join(" · ")}</div>`:"");}
   dtBuildRender();}
 function dtMine(w){try{const m=JSON.parse(localStorage.getItem("kh_dt_w"+w)||"null");return m&&m.picks?m:null}catch(e){return null}}
-function dtTeamHtml(x,w,showKm){const by={};(x.picks||[]).forEach((n,i)=>{const t=RUNNERS.find(r=>r.name===n);const k=t?t.team.id:"?";(by[k]=by[k]||[]).push([n,i%4>=2])});
-  return `<div style="margin-top:8px">${showKm?"":`<b>आपकी टीم: ${esc(dtName(x.name))}</b>`}<div class="grid g2" style="gap:6px;margin-top:6px">`+TEAMS.map(t=>`<div style="border-left:4px solid ${t.color};padding:4px 8px;font-size:14px"><b style="color:${t.color}">${t.emoji} ${t.name}</b><br>`+(by[t.id]||[]).map(([n,b])=>`${b?"🅱️":"🅰️"} ${esc(n)}${showKm?` <b style="float:right">${fmt1(dtRunKm(n,w))}</b>`:""}`).join("<br>")+`</div>`).join("")+`</div></div>`}
+function dtTeamHtml(x,w,showKm){const P=(x.picks||[]),tc=n=>{const r=RUNNERS.find(z=>z.name===n);return r?r.team:null};
+  return `<div style="margin-top:8px">${showKm?"":`<b>आपकी टीम: ${esc(dtName(x.name))}</b>`}<div class="grid g2" style="gap:6px;margin-top:6px">`+DT_L.map((k,li)=>`<div style="border-left:4px solid #ea580c;padding:4px 8px;font-size:14px"><b>लिस्ट ${k}</b> <span class="muted" style="font-size:12px">${DT_LN[k]}</span><br>`+P.slice(li*2,li*2+2).map(n=>{const t=tc(n);return `<span style="color:${t?t.color:"inherit"}">${t?t.emoji:""}</span> ${esc(n)}${showKm?` <b style="float:right">${fmt1(dtRunKm(n,w))}</b>`:""}`}).join("<br>")+`</div>`).join("")+`</div></div>`}
+function dtUsed(pp){return DT_L.reduce((x,k)=>x+DT.sel[k].reduce((y,n)=>y+(pp.price[n]||0),0),0)}
 function dtBuildRender(){const box=document.getElementById("dtBuild"),w=dtCurW()+1;
   if(!DT.ready||!dtOpen(w)||DT.week!==w){box.classList.add("hide");return}
-  box.classList.remove("hide");const pp=dtPools(w);if(!pp)return;
-  if(!DT.selW||DT.selW!==w){DT.selW=w;DT.sel={};const m=dtMine(w);TEAMS.forEach(t=>DT.sel[t.id]={A:[],B:[]});
-    if(m)m.picks.forEach((n,i)=>{const r=RUNNERS.find(x=>x.name===n);if(r)DT.sel[r.team.id][i%4>=2?"B":"A"].push(n)})}
-  document.getElementById("dtPick").innerHTML=TEAMS.map(t=>{const P=pp.P[t.id],S=DT.sel[t.id];
-    const btn=(g,r)=>{const on=S[g].includes(r.n);return `<button class="wgo" data-dtp="${t.id}|${g}|${esc(r.n)}" style="${on?`background:${t.color};color:#fff;border-color:${t.color}`:""}">${on?"✓ ":""}${esc(shortN(r.n))}<b style="${on?"color:#fff":""}">${fmt(r.km)}</b></button>`};
-    return `<div style="border-left:5px solid ${t.color};padding:6px 10px;margin:10px 0"><b style="color:${t.color};font-size:17px">${t.emoji} ${t.name}</b> <span class="muted">${S.A.length+S.B.length}/4</span>
-    <div class="muted" style="font-size:13px;margin:6px 0 4px">🅰️ टॉप 10 से 2 चुनें (${S.A.length}/2)</div><div style="display:flex;flex-wrap:wrap;gap:5px">${P.A.map(r=>btn("A",r)).join("")}</div>
-    <div class="muted" style="font-size:13px;margin:8px 0 4px">🅱️ बाकी रनरों से 2 चुनें (${S.B.length}/2)</div><div style="display:flex;flex-wrap:wrap;gap:5px">${P.B.map(r=>btn("B",r)).join("")}</div></div>`}).join("")+
-    `<div class="muted" style="font-size:12px">km = 7 दिसंबर से कुल, ${logDate(istLog(Date.parse(pp.u.at)))} के अपडेट तक।</div>`;
-  const c=TEAMS.reduce((x,t)=>x+DT.sel[t.id].A.length+DT.sel[t.id].B.length,0);document.getElementById("dtCount").textContent=c+"/16";}
+  box.classList.remove("hide");const pp=dtPools(w);if(!pp)return;DT.pp=pp;
+  if(!DT.selW||DT.selW!==w){DT.selW=w;DT.sel={A:[],B:[],C:[],D:[]};const m=dtMine(w);
+    if(m)m.picks.forEach((n,i)=>DT.sel[DT_L[Math.floor(i/2)]].push(n))}
+  const used=dtUsed(pp);
+  document.getElementById("dtPick").innerHTML=(DT_CREDITS?`<div class="note" style="font-size:14px">💰 बजट: <b>${DT_BUDGET} क्रेडिट</b> · हर लिस्ट में रनर की क़ीमत 6–12 क्रेडिट (लिस्ट में जितने ज़्यादा km, उतना महँगा)। बचे: <b style="color:${used>DT_BUDGET?"#dc2626":"#15803d"}">${DT_BUDGET-used}</b></div>`:"")+DT_L.map(k=>{const S=DT.sel[k];
+    const btn=r=>{const on=S.includes(r.n),c=r.t.color;return `<button class="wgo" data-dtp="${k}|${esc(r.n)}" style="border-color:${c};${on?`background:${c};color:#fff`:""}">${on?"✓ ":""}${r.t.emoji} ${esc(shortN(r.n))} <span style="font-size:12px;opacity:.8">${fmt(r.km)} km</span>${DT_CREDITS?`<b style="${on?"color:#fff":""}">${r.price}cr</b>`:""}</button>`};
+    return `<div style="border-left:5px solid #ea580c;padding:6px 10px;margin:12px 0"><b style="font-size:17px">लिस्ट ${k}</b> <span class="muted">${DT_LN[k]} · 2 चुनें (${S.length}/2)</span>
+    <div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:6px">${pp.L[k].map(btn).join("")}</div></div>`}).join("")+
+    `<div class="muted" style="font-size:12px">km = 7 दिसंबर से कुल, ${logDate(istLog(Date.parse(pp.u.at)))} के अपडेट तक। हर टीम के रनर उसकी अपनी रैंक से लिस्ट में।</div>`;
+  const c=DT_L.reduce((x,k)=>x+DT.sel[k].length,0);document.getElementById("dtCount").textContent=c+"/8"+(DT_CREDITS?` · ${used}/${DT_BUDGET} cr`:"");}
 (function(){
   const n=document.getElementById("dtName"),m=document.getElementById("dtMob"),tn=()=>document.getElementById("dtTeamName").textContent=dtName(n.value.trim()||"…");
   try{const me=JSON.parse(localStorage.getItem("kh_dt_me")||"{}");if(me.name)n.value=me.name;if(me.mob)m.value=me.mob}catch(e){}tn();n.addEventListener("input",tn);
   document.getElementById("t-dream").addEventListener("click",e=>{const wb=e.target.closest("[data-dtw]");if(wb){DT.week=+wb.dataset.dtw;dtRender();return}
     const er=e.target.closest("[data-dte]");if(er){document.getElementById("dte"+er.dataset.dte).classList.toggle("hide");return}
-    const p=e.target.closest("[data-dtp]");if(p){const [tid,g,nm]=p.dataset.dtp.split("|"),S=DT.sel[tid][g],i=S.indexOf(nm);
+    const p=e.target.closest("[data-dtp]");if(p){const [g,nm]=p.dataset.dtp.split("|"),S=DT.sel[g],i=S.indexOf(nm);
       if(i>=0)S.splice(i,1);else{if(S.length>=2)S.shift();S.push(nm)}dtBuildRender()}});
   document.getElementById("dtSave").addEventListener("click",()=>{const w=dtCurW()+1,msg=document.getElementById("dtMsg"),name=n.value.replace(/\s+/g," ").trim(),mob=m.value.replace(/\D/g,"");
     if(!dtOpen(w)){msg.innerHTML='<span class="bad">टीम बनाने का समय ख़त्म।</span>';return}
-    const picks=[];let ok=true;TEAMS.forEach(t=>{const S=DT.sel[t.id];if(S.A.length!==2||S.B.length!==2)ok=false;picks.push(...S.A,...S.B)});
+    const picks=[];let ok=true;DT_L.forEach(k=>{if(DT.sel[k].length!==2)ok=false;picks.push(...DT.sel[k])});
     if(!name||mob.length!==10){msg.innerHTML='<span class="bad">नाम और 10 अंक का मोबाइल भरें।</span>';return}
-    if(!ok){msg.innerHTML='<span class="bad">हर टीम से 2 🅰️ + 2 🅱️ चुनें (कुल 16)।</span>';return}
+    if(!ok){msg.innerHTML='<span class="bad">हर लिस्ट (A, B, C, D) से 2 रनर चुनें (कुल 8)।</span>';return}
+    if(DT_CREDITS&&DT.pp&&dtUsed(DT.pp)>DT_BUDGET){msg.innerHTML=`<span class="bad">बजट से ज़्यादा: ${dtUsed(DT.pp)}/${DT_BUDGET} क्रेडिट। कोई सस्ता रनर चुनें।</span>`;return}
     const b=document.getElementById("dtSave");if(b.disabled)return;b.disabled=true;msg.textContent="सेव हो रहा है…";
     fetch(SHEET_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({dataType:"khardungla_dream",week:w,name,mobile:mob,picks})}).then(()=>{
       localStorage.setItem("kh_dt_me",JSON.stringify({name,mob}));localStorage.setItem("kh_dt_w"+w,JSON.stringify({name,picks}));
