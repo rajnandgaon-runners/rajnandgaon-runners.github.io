@@ -105,6 +105,7 @@ button:disabled{opacity:.5;cursor:wait}
     <button class="tab" data-t="weight">⚖️ वज़न</button>
     <button class="tab" data-t="team">👥 टीम</button>
     <button class="tab" data-t="runner">🏃 रनर</button>
+    <button class="tab" data-t="dream" style="border-color:#ea580c">🏏 ड्रीम टीम</button>
     <button class="tab" data-t="rules">📜 नियम और पड़ाव</button>
     <button class="tab hide" data-t="admin" id="adminTab">🔧 अपडेट</button>
   </div>
@@ -177,6 +178,40 @@ button:disabled{opacity:.5;cursor:wait}
     </div>
     <div class="teamchips" id="wChips"></div>
     <div class="card" id="wRunners"></div>
+  </section>
+
+  <!-- DREAM TEAM (weekly fantasy game, MURLI 19 Dec) -->
+  <section id="t-dream" class="hide">
+    <div class="card" style="border:2px solid #ea580c">
+      <h2>🏏 ड्रीम टीम · अपनी टीम बनाइए, हर हफ़्ते जीतिए</h2>
+      <div id="dtWeeks" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px"></div>
+      <div id="dtStatus" class="note"></div>
+      <div id="dtBoard" style="margin-top:10px"></div>
+    </div>
+    <div class="card hide" id="dtBuild">
+      <h2>✍️ अपनी ड्रीम टीम बनाइए</h2>
+      <p class="muted" style="margin-top:0">हर टीम से 4 रनर: <b>2 टॉप 10 (🅰️) से</b> और <b>2 बाकी (🅱️) से</b>। कुल 16 रनर। कोई भी खेल सकता है, रनर भी, परिवार और दोस्त भी।</p>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">
+        <input id="dtName" placeholder="आपका नाम (जैसे Abhay Jain)" maxlength="40">
+        <input id="dtMob" placeholder="मोबाइल (10 अंक)" inputmode="numeric" maxlength="10">
+      </div>
+      <div class="muted" style="font-size:13px;margin-bottom:8px">टीम का नाम: <b id="dtTeamName">ड्रीम टीम …</b> · मोबाइल किसी को नहीं दिखेगा, सिर्फ़ एक टीम प्रति मोबाइल।</div>
+      <div id="dtPick"></div>
+      <div style="position:sticky;bottom:0;background:var(--card);padding:10px 0;border-top:1px solid var(--line);margin-top:8px">
+        <button class="btnx" id="dtSave" style="background:#ea580c">💾 ड्रीम टीम सेव करें</button> <b id="dtCount">0/16</b> <span id="dtMsg" class="muted"></span>
+      </div>
+    </div>
+    <div class="card"><h2>📜 ड्रीम टीम के नियम</h2>
+      1. <b>हर हफ़्ता नया गेम</b>, सोमवार से रविवार। पहला गेम: <b>21–27 दिसंबर</b>।<br>
+      2. हर टीम (पैंगोंग, नुब्रा, ज़ांस्कर, सिंधु) से 4 रनर चुनें: 2 अपनी टीम के टॉप 10 (🅰️) से, 2 बाकी रनर (🅱️) से।<br>
+      3. 🅰️/🅱️ ग्रुप शनिवार सुबह 11 बजे के अपडेट पर तय होते हैं (7 दिसंबर से कुल km के हिसाब से)।<br>
+      4. टीम बनाने का समय: <b>शनिवार 11 बजे के अपडेट से रविवार रात 11:59 तक</b>। सोमवार से टीम लॉक।<br>
+      5. सबकी टीमें सोमवार को लॉक होने के बाद ही दिखेंगी, ताकि कोई कॉपी न कर सके।<br>
+      6. स्कोर = आपके 16 रनरों के उस हफ़्ते (सोम–रवि) के km, चैलेंज के नियमों के हिसाब से (रोज़ एक एक्टिविटी, वज़न का नियम वगैरह)।<br>
+      7. रोज़ 11 बजे और 9 बजे के अपडेट के साथ लाइव लीडरबोर्ड। फ़ाइनल नतीजा अगले सोमवार 11 बजे के अपडेट के बाद।<br>
+      8. नई टीम न बनाई तो पिछले हफ़्ते की टीम अपने-आप अगले हफ़्ते भी खेलेगी। बीच में कोई भी जुड़ सकता है, गेम अगले सोमवार से गिना जाएगा।<br>
+      9. बराबरी पर: जिसके 🅱️ रनरों के km ज़्यादा, वह आगे। फिर भी बराबर तो पहले टीम बनाने वाला आगे।
+    </div>
   </section>
 
   <section id="t-rules" class="hide">
@@ -434,7 +469,7 @@ function renderDay(){const el=document.getElementById("dayLog");if(!el)return;
   `<div class="dli" style="margin-top:8px">🏃 रन · 🚶 वॉक · समय IST · हर Strava अपडेट के साथ ताज़ा होता है।<br>19 दिसंबर से: दिन की सिर्फ़ सबसे लंबी एक्टिविटी गिनी जाती है (<s>कटे km</s> ✖), रात 11 से सुबह 4 की एक्टिविटी नहीं (🌙)।</div>`}
 document.getElementById("dayLog").addEventListener("click",e=>{const d=logDays(),i=d.indexOf(dayKey);if(e.target.id==="dlPrev"&&i>0){dayKey=d[i-1];renderDay()}if(e.target.id==="dlNext"&&i<d.length-1){dayKey=d[i+1];renderDay()}});
 let ACTS=null;
-fetch("khardungla-activities.json?ts="+Date.now()).then(r=>r.ok?r.json():{runners:{}}).catch(()=>({runners:{}})).then(d=>{ACTS=d.runners||{};renderDay();if(window._rs)renderWeek();const s=document.getElementById("runnerSel");if(s&&s.value&&window._rs)renderRunner(window._rs)});
+fetch("khardungla-activities.json?ts="+Date.now()).then(r=>r.ok?r.json():{runners:{}}).catch(()=>({runners:{}})).then(d=>{ACTS=d.runners||{};renderDay();if(window.dtRender&&DT.ready)dtRender();if(window._rs)renderWeek();const s=document.getElementById("runnerSel");if(s&&s.value&&window._rs)renderRunner(window._rs)});
 const MON=["जन॰","फ़र॰","मार्च","अप्रैल","मई","जून","जुल॰","अग॰","सित॰","अक्टू॰","नव॰","दिस॰"];
 function logDate(t){const[m,dd]=t.slice(0,5).split("-");return `${+dd} ${MON[+m-1]}`+(t.length>6?` · ${t.slice(6)}`:"")}
 function renderLog(r){const el=document.getElementById("runnerLog");if(!el)return;
@@ -628,6 +663,84 @@ function loadWeights(){
   fetch(SHEET_URL+"?type=kh_weight_public&ts="+Date.now()).then(r=>r.json()).then(d=>{if(d&&d.status==="ok"&&d.runners){document.getElementById("wSelf").classList.remove("hide");W=Object.assign({runners:{}},d);WREADY=true;renderWeight();if(window._rs)renderAll()}}).catch(()=>{});
 }
 loadWeights();setInterval(loadWeights,120000);
+
+// ===== 🏏 DREAM TEAM: weekly fantasy game (MURLI 19 Dec). Entries saved via the club Apps Script (dataType khardungla_dream). =====
+const DT_OUT=["Murli Khandelwal"];            // not running for a team any more, so not pickable
+const DT_FIRST=2;                              // week index 2 = 21-27 Dec
+const DT_IST=5.5*36e5,DT_WK=7*864e5;
+const dtStart=w=>WK0+w*DT_WK-DT_IST;           // Monday 00:00 IST (real ms)
+const dtCurW=()=>Math.floor((Date.now()-(WK0-DT_IST))/DT_WK);
+const dtName=n=>"ड्रीम टीम "+n;
+let DT={week:null,data:{},ready:false,sel:{}};
+// Pools are frozen at the Saturday 11 AM update before the week (first update at/after Sat 9 AM IST).
+function dtFreezeU(w){const s=dtStart(w);return DATA.updates.find(u=>{const t=Date.parse(u.at);return t>=s-39*36e5&&t<s})||null}
+function dtPools(w){const u=dtFreezeU(w);if(!u)return null;const P={};
+  TEAMS.forEach(t=>{const rs=t.runners.map(r=>r[0]).filter(n=>!DT_OUT.includes(n)).map(n=>({n,km:kmAt(u,n)})).sort((a,b)=>b.km-a.km);P[t.id]={A:rs.slice(0,10),B:rs.slice(10)}});return {u,P}}
+function dtOpen(w){return !!dtFreezeU(w)&&Date.now()<dtStart(w)}
+// One runner's counted km in week w (same numbers as the team's weekly sheet).
+function dtRunKm(n,w){const s=wkStart(w),days=[...Array(7)].map((_,i)=>dkey(new Date(s.getTime()+i*864e5)));
+  const ck=logKey(KCUT_LOG),L0=(ACTS&&ACTS[n])||[],L=locked(n)?L0.filter(a=>logKey(a[0])<=ck):L0;
+  let k=L.filter(a=>days.includes(a[0].slice(0,5))).reduce((x,a)=>x+a[1],0);
+  if(w===nowWeek()){const last=DATA.updates[DATA.updates.length-1],all=L.reduce((x,a)=>x+a[1],0),o=kmAt(last,n)-all;if(o>=0.05)k+=o}
+  return k}
+function dtScore(e,w){let tot=0,b=0;(e.picks||[]).forEach((n,i)=>{const k=dtRunKm(n,w);tot+=k;if(i%4>=2)b+=k});return {tot,b}}
+function dtLoad(w){if(!SHEET_URL)return;fetch(SHEET_URL+"?type=kh_dream&week="+w+"&ts="+Date.now()).then(r=>r.json()).then(d=>{if(d&&d.status==="ok"){DT.data[w]=d;DT.ready=true;dtRender()}}).catch(()=>{})}
+function dtRender(){const el=document.getElementById("dtBoard");if(!el||!DATA.updates.length)return;
+  const cw=dtCurW(),last=Math.max(DT_FIRST,cw+1),weeks=[];for(let w=DT_FIRST;w<=last;w++)weeks.push(w);
+  if(DT.week===null)DT.week=cw>=DT_FIRST&&!dtOpen(cw+1)?cw:Math.max(DT_FIRST,cw>=DT_FIRST?cw:cw+1);
+  const w=DT.week,s=wkStart(w),e=new Date(s.getTime()+6*864e5),rng=`${s.getUTCDate()} ${MON[s.getUTCMonth()]} – ${e.getUTCDate()} ${MON[e.getUTCMonth()]}`;
+  document.getElementById("dtWeeks").innerHTML=weeks.map(x=>`<button class="chip${x===w?" on":""}" style="--c:#ea580c" data-dtw="${x}">गेम ${x-DT_FIRST+1}</button>`).join("")+`<span class="muted" style="align-self:center">${rng} (सोम–रवि)</span>`;
+  const st=document.getElementById("dtStatus"),D=DT.data[w],now=Date.now(),started=now>=dtStart(w),done=w<nowWeek();
+  if(!started){st.innerHTML=dtOpen(w)?`🟢 टीम बनाने का समय चल रहा है · <b>रविवार रात 11:59 बजे</b> तक। नीचे अपनी टीम बनाइए 👇`:`⏳ टीम बनाना <b>शनिवार सुबह 11 बजे के अपडेट</b> के बाद खुलेगा।`}
+  else st.innerHTML=done?`🏁 गेम ख़त्म · फ़ाइनल नतीजा`:`🔴 लाइव · टीमें लॉक हैं · स्कोर हर 11 AM / 9 PM अपडेट पर बदलेगा`;
+  if(!DT.ready){el.innerHTML=`<div class="muted">ड्रीम टीम जल्द शुरू हो रहा है…</div>`}
+  else if(!D){el.innerHTML=`<div class="muted">लोड हो रहा है…</div>`;dtLoad(w)}
+  else if(!D.locked){const my=dtMine(w);
+    el.innerHTML=`<div style="font-size:17px;margin-bottom:6px"><b>${D.entries.length}</b> ड्रीम टीमें तैयार</div>`+
+    (D.entries.length?`<div style="display:flex;flex-wrap:wrap;gap:6px">${D.entries.map(x=>`<span class="wgo">🏏 ${esc(dtName(x.name))}${x.carried?' <span class="muted" style="font-size:11px">(पिछली टीम)</span>':""}</span>`).join("")}</div>`:"")+
+    `<div class="note muted" style="font-size:13px;margin-top:8px">सबके चुने हुए रनर सोमवार को लॉक होने के बाद दिखेंगे।</div>`+(my?dtTeamHtml(my,w,false):"")}
+  else{const rows=D.entries.map(x=>Object.assign({},x,dtScore(x,w))).sort((a,b)=>b.tot-a.tot||b.b-a.b||a.at-b.at);
+    const cnt={};D.entries.forEach(x=>(x.picks||[]).forEach(n=>cnt[n]=(cnt[n]||0)+1));
+    const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,5);
+    el.innerHTML=(rows.length?`<table><tr><th>#</th><th>ड्रीम टीम</th><th class="r">km</th></tr>`+rows.map((x,i)=>`<tr data-dte="${i}" style="cursor:pointer"><td>${i<3?["🥇","🥈","🥉"][i]:i+1}</td><td><b>${esc(dtName(x.name))}</b> <span class="muted" style="font-size:12px">▾ टीम देखें</span></td><td class="r"><b style="color:#ea580c">${fmt1(x.tot)}</b></td></tr><tr class="hide" id="dte${i}"><td colspan="3">${dtTeamHtml(x,w,true)}</td></tr>`).join("")+`</table>`:`<div class="muted">इस हफ़्ते कोई ड्रीम टीम नहीं।</div>`)+
+    (top.length?`<div class="note" style="margin-top:10px;font-size:14px">⭐ सबसे ज़्यादा चुने गए: ${top.map(([n,c])=>`${esc(shortN(n))} (${c})`).join(" · ")}</div>`:"");}
+  dtBuildRender();}
+function dtMine(w){try{const m=JSON.parse(localStorage.getItem("kh_dt_w"+w)||"null");return m&&m.picks?m:null}catch(e){return null}}
+function dtTeamHtml(x,w,showKm){const by={};(x.picks||[]).forEach((n,i)=>{const t=RUNNERS.find(r=>r.name===n);const k=t?t.team.id:"?";(by[k]=by[k]||[]).push([n,i%4>=2])});
+  return `<div style="margin-top:8px">${showKm?"":`<b>आपकी टीم: ${esc(dtName(x.name))}</b>`}<div class="grid g2" style="gap:6px;margin-top:6px">`+TEAMS.map(t=>`<div style="border-left:4px solid ${t.color};padding:4px 8px;font-size:14px"><b style="color:${t.color}">${t.emoji} ${t.name}</b><br>`+(by[t.id]||[]).map(([n,b])=>`${b?"🅱️":"🅰️"} ${esc(n)}${showKm?` <b style="float:right">${fmt1(dtRunKm(n,w))}</b>`:""}`).join("<br>")+`</div>`).join("")+`</div></div>`}
+function dtBuildRender(){const box=document.getElementById("dtBuild"),w=dtCurW()+1;
+  if(!DT.ready||!dtOpen(w)||DT.week!==w){box.classList.add("hide");return}
+  box.classList.remove("hide");const pp=dtPools(w);if(!pp)return;
+  if(!DT.selW||DT.selW!==w){DT.selW=w;DT.sel={};const m=dtMine(w);TEAMS.forEach(t=>DT.sel[t.id]={A:[],B:[]});
+    if(m)m.picks.forEach((n,i)=>{const r=RUNNERS.find(x=>x.name===n);if(r)DT.sel[r.team.id][i%4>=2?"B":"A"].push(n)})}
+  document.getElementById("dtPick").innerHTML=TEAMS.map(t=>{const P=pp.P[t.id],S=DT.sel[t.id];
+    const btn=(g,r)=>{const on=S[g].includes(r.n);return `<button class="wgo" data-dtp="${t.id}|${g}|${esc(r.n)}" style="${on?`background:${t.color};color:#fff;border-color:${t.color}`:""}">${on?"✓ ":""}${esc(shortN(r.n))}<b style="${on?"color:#fff":""}">${fmt(r.km)}</b></button>`};
+    return `<div style="border-left:5px solid ${t.color};padding:6px 10px;margin:10px 0"><b style="color:${t.color};font-size:17px">${t.emoji} ${t.name}</b> <span class="muted">${S.A.length+S.B.length}/4</span>
+    <div class="muted" style="font-size:13px;margin:6px 0 4px">🅰️ टॉप 10 से 2 चुनें (${S.A.length}/2)</div><div style="display:flex;flex-wrap:wrap;gap:5px">${P.A.map(r=>btn("A",r)).join("")}</div>
+    <div class="muted" style="font-size:13px;margin:8px 0 4px">🅱️ बाकी रनरों से 2 चुनें (${S.B.length}/2)</div><div style="display:flex;flex-wrap:wrap;gap:5px">${P.B.map(r=>btn("B",r)).join("")}</div></div>`}).join("")+
+    `<div class="muted" style="font-size:12px">km = 7 दिसंबर से कुल, ${logDate(istLog(Date.parse(pp.u.at)))} के अपडेट तक।</div>`;
+  const c=TEAMS.reduce((x,t)=>x+DT.sel[t.id].A.length+DT.sel[t.id].B.length,0);document.getElementById("dtCount").textContent=c+"/16";}
+(function(){
+  const n=document.getElementById("dtName"),m=document.getElementById("dtMob"),tn=()=>document.getElementById("dtTeamName").textContent=dtName(n.value.trim()||"…");
+  try{const me=JSON.parse(localStorage.getItem("kh_dt_me")||"{}");if(me.name)n.value=me.name;if(me.mob)m.value=me.mob}catch(e){}tn();n.addEventListener("input",tn);
+  document.getElementById("t-dream").addEventListener("click",e=>{const wb=e.target.closest("[data-dtw]");if(wb){DT.week=+wb.dataset.dtw;dtRender();return}
+    const er=e.target.closest("[data-dte]");if(er){document.getElementById("dte"+er.dataset.dte).classList.toggle("hide");return}
+    const p=e.target.closest("[data-dtp]");if(p){const [tid,g,nm]=p.dataset.dtp.split("|"),S=DT.sel[tid][g],i=S.indexOf(nm);
+      if(i>=0)S.splice(i,1);else{if(S.length>=2)S.shift();S.push(nm)}dtBuildRender()}});
+  document.getElementById("dtSave").addEventListener("click",()=>{const w=dtCurW()+1,msg=document.getElementById("dtMsg"),name=n.value.replace(/\s+/g," ").trim(),mob=m.value.replace(/\D/g,"");
+    if(!dtOpen(w)){msg.innerHTML='<span class="bad">टीम बनाने का समय ख़त्म।</span>';return}
+    const picks=[];let ok=true;TEAMS.forEach(t=>{const S=DT.sel[t.id];if(S.A.length!==2||S.B.length!==2)ok=false;picks.push(...S.A,...S.B)});
+    if(!name||mob.length!==10){msg.innerHTML='<span class="bad">नाम और 10 अंक का मोबाइल भरें।</span>';return}
+    if(!ok){msg.innerHTML='<span class="bad">हर टीम से 2 🅰️ + 2 🅱️ चुनें (कुल 16)।</span>';return}
+    const b=document.getElementById("dtSave");if(b.disabled)return;b.disabled=true;msg.textContent="सेव हो रहा है…";
+    fetch(SHEET_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({dataType:"khardungla_dream",week:w,name,mobile:mob,picks})}).then(()=>{
+      localStorage.setItem("kh_dt_me",JSON.stringify({name,mob}));localStorage.setItem("kh_dt_w"+w,JSON.stringify({name,picks}));
+      msg.innerHTML=`<span class="ok">✅ "${esc(dtName(name))}" सेव हो गई! रविवार रात तक बदल सकते हैं।</span>`;
+      setTimeout(()=>{delete DT.data[w];dtLoad(w)},4000);setTimeout(()=>{b.disabled=false},6000);
+    }).catch(()=>{b.disabled=false;msg.innerHTML='<span class="bad">सेव नहीं हुआ, फिर कोशिश करें।</span>'})});
+  const go=()=>{if(DATA.updates.length){dtRender();const w=dtCurW();dtLoad(Math.max(DT_FIRST,w+1));if(w>=DT_FIRST)dtLoad(w)}else setTimeout(go,500)};go();
+  setInterval(()=>{if(!document.getElementById("t-dream").classList.contains("hide"))dtRender()},60000);
+})();
 
 // ⏱️ countdown to next update (11:00 & 21:00 IST)
 (function(){const IST=5.5*36e5,SLOTS=[11,21];
