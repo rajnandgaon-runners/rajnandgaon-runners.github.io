@@ -591,6 +591,7 @@ document.getElementById("admBuild").addEventListener("click",()=>{
 });
 
 if(location.hash==="#weight")setTimeout(()=>show("weight"),0);
+if(location.hash==="#dream")setTimeout(()=>show("dream"),0);
 fetch("khardungla-data.json?ts="+Date.now()).then(r=>r.ok?r.json():{updates:[]}).catch(()=>({updates:[]})).then(d=>{
   DATA=d||{updates:[]};DATA.updates=(DATA.updates||[]).filter(u=>u&&u.at).sort((a,b)=>new Date(a.at)-new Date(b.at));
   renderAll();});
