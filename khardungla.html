@@ -700,8 +700,8 @@ function dtRender(){const el=document.getElementById("dtBoard");if(!el||!DATA.up
   if(!DT.ready){el.innerHTML=`<div class="muted">ड्रीम टीम जल्द शुरू हो रहा है…</div>`}
   else if(!D){el.innerHTML=`<div class="muted">लोड हो रहा है…</div>`;dtLoad(w)}
   else if(!D.locked){const my=Object.values(dtMyAll(w));
-    el.innerHTML=`<div style="font-size:17px;margin-bottom:6px"><b>${D.entries.length}</b> ड्रीम टीमें तैयार</div>`+
-    (D.entries.length?`<details${D.entries.length<=8?" open":""}><summary style="cursor:pointer;color:#ea580c;font-weight:700">सभी टीमों के नाम देखें ▾</summary><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">${D.entries.map(x=>`<span class="wgo">🏏 ${esc(dtName(x.name))}${x.carried?' <span class="muted" style="font-size:11px">(पिछली टीम)</span>':""}</span>`).join("")}</div></details>`:"")+
+    el.innerHTML=`<div style="font-size:17px;margin-bottom:6px"><b>${D.entries.length}</b> ड्रीम टीमें तैयार (सभी नाम नीचे)</div>`+
+    (D.entries.length?`<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">${D.entries.map(x=>`<span class="wgo">🏏 ${esc(dtName(x.name))}${x.carried?' <span class="muted" style="font-size:11px">(पिछली टीम)</span>':""}</span>`).join("")}</div>`:"")+
     `<div class="note muted" style="font-size:13px;margin-top:8px">सबके चुने हुए रनर सोमवार को लॉक होने के बाद दिखेंगे।</div>`+my.map(x=>dtTeamHtml(x,w,false)).join("")}
   else{const rows=D.entries.map(x=>Object.assign({},x,dtScore(x,w))).sort((a,b)=>b.tot-a.tot||b.b-a.b||a.at-b.at);
     const cnt={};D.entries.forEach(x=>(x.picks||[]).forEach(n=>cnt[n]=(cnt[n]||0)+1));
