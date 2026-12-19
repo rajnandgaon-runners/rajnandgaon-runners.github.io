@@ -701,7 +701,7 @@ function dtRender(){const el=document.getElementById("dtBoard");if(!el||!DATA.up
   else if(!D){el.innerHTML=`<div class="muted">लोड हो रहा है…</div>`;dtLoad(w)}
   else if(!D.locked){const my=Object.values(dtMyAll(w));
     el.innerHTML=`<div style="font-size:17px;margin-bottom:6px"><b>${D.entries.length}</b> ड्रीम टीमें तैयार</div>`+
-    (D.entries.length?`<div style="display:flex;flex-wrap:wrap;gap:6px">${D.entries.map(x=>`<span class="wgo">🏏 ${esc(dtName(x.name))}${x.carried?' <span class="muted" style="font-size:11px">(पिछली टीम)</span>':""}</span>`).join("")}</div>`:"")+
+    (D.entries.length?`<details${D.entries.length<=8?" open":""}><summary style="cursor:pointer;color:#ea580c;font-weight:700">सभी टीमों के नाम देखें ▾</summary><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">${D.entries.map(x=>`<span class="wgo">🏏 ${esc(dtName(x.name))}${x.carried?' <span class="muted" style="font-size:11px">(पिछली टीम)</span>':""}</span>`).join("")}</div></details>`:"")+
     `<div class="note muted" style="font-size:13px;margin-top:8px">सबके चुने हुए रनर सोमवार को लॉक होने के बाद दिखेंगे।</div>`+my.map(x=>dtTeamHtml(x,w,false)).join("")}
   else{const rows=D.entries.map(x=>Object.assign({},x,dtScore(x,w))).sort((a,b)=>b.tot-a.tot||b.b-a.b||a.at-b.at);
     const cnt={};D.entries.forEach(x=>(x.picks||[]).forEach(n=>cnt[n]=(cnt[n]||0)+1));
@@ -724,14 +724,15 @@ function dtBuildRender(){const box=document.getElementById("dtBuild"),w=dtCurW()
   const mine=Object.values(dtMyAll(w));document.getElementById("dtMyTeams").innerHTML=mine.length?`इस फ़ोन की टीमें (${mine.length}/${DT_MAX}): `+mine.map(x=>`<button class="wgo" data-dtme="${esc(x.name)}">✏️ ${esc(x.name)}</button>`).join(" ")+(mine.length<DT_MAX?` <button class="wgo" data-dtnew="1" style="border-color:#ea580c">➕ परिवार के लिए नई टीम</button>`:""):"";
   const used=dtUsed(pp);
   document.getElementById("dtPick").innerHTML=(DT_CREDITS?`<div class="note" style="font-size:14px">💰 बजट: <b>${DT_BUDGET} क्रेडिट</b> · हर लिस्ट में रनर की क़ीमत 6–12 क्रेडिट (लिस्ट में जितने ज़्यादा km, उतना महँगा)। बचे: <b style="color:${used>DT_BUDGET?"#dc2626":"#15803d"}">${DT_BUDGET-used}</b></div>`:"")+DT_L.map(k=>{const S=DT.sel[k];
-    const btn=r=>{const on=S.includes(r.n),c=r.t.color;return `<button class="wgo" data-dtp="${k}|${esc(r.n)}" style="border-color:${c};${on?`background:${c};color:#fff`:""}">${on?"✓ ":""}${r.t.emoji} ${esc(shortN(r.n))} <span style="font-size:12px;opacity:.8">${fmt(r.km)} km</span>${DT_CREDITS?`<b style="${on?"color:#fff":""}">${r.price}cr</b>`:""}</button>`};
-    return `<div style="border-left:5px solid #ea580c;padding:6px 10px;margin:12px 0"><b style="font-size:17px">लिस्ट ${k}</b> <span class="muted">${DT_LN[k]} · 2 चुनें (${S.length}/2)</span>
-    <div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:6px">${pp.L[k].map(btn).join("")}</div></div>`}).join("")+
+    const sel=slot=>{const cur=S[slot]||"",other=S[1-slot];return `<select data-dts="${k}|${slot}" style="width:100%;padding:9px;border-radius:10px;border:2px solid ${cur?"#ea580c":"#ddd"};font:inherit;font-size:15px;margin-top:6px;background:#fff"><option value="">— रनर ${slot+1} चुनें —</option>${pp.L[k].map(r=>`<option value="${esc(r.n)}"${r.n===cur?" selected":""}${r.n===other?" disabled":""}>${r.t.emoji} ${esc(r.n)} · ${fmt(r.km)} km${DT_CREDITS?` · ${r.price} cr`:""}</option>`).join("")}</select>`};
+    return `<div style="border-left:5px solid #ea580c;padding:6px 10px;margin:12px 0"><b style="font-size:17px">लिस्ट ${k}</b> <span class="muted">${DT_LN[k]} · 2 चुनें (${S.filter(Boolean).length}/2)</span>
+    ${sel(0)}${sel(1)}</div>`}).join("")+
     `<div class="muted" style="font-size:12px">km = 7 दिसंबर से कुल, ${logDate(istLog(Date.parse(pp.u.at)))} के अपडेट तक। हर टीम के रनर उसकी अपनी रैंक से लिस्ट में।</div>`;
-  const c=DT_L.reduce((x,k)=>x+DT.sel[k].length,0);document.getElementById("dtCount").textContent=c+"/8"+(DT_CREDITS?` · ${used}/${DT_BUDGET} cr`:"");}
+  const c=DT_L.reduce((x,k)=>x+DT.sel[k].filter(Boolean).length,0);document.getElementById("dtCount").textContent=c+"/8"+(DT_CREDITS?` · ${used}/${DT_BUDGET} cr`:"");}
 (function(){
   const n=document.getElementById("dtName"),m=document.getElementById("dtMob"),tn=()=>document.getElementById("dtTeamName").textContent=dtName(n.value.trim()||"…");
   try{const me=JSON.parse(localStorage.getItem("kh_dt_me")||"{}");if(me.name)n.value=me.name;if(me.mob)m.value=me.mob}catch(e){}tn();n.addEventListener("input",tn);n.addEventListener("change",()=>{const x=dtMine(dtCurW()+1,n.value.trim());if(x){dtSetSel(x);dtBuildRender()}});
+  document.getElementById("t-dream").addEventListener("change",e=>{const s=e.target.closest("[data-dts]");if(!s)return;const [k,slot]=s.dataset.dts.split("|");DT.sel[k][+slot]=s.value||undefined;dtBuildRender()});
   document.getElementById("t-dream").addEventListener("click",e=>{const wb=e.target.closest("[data-dtw]");if(wb){DT.week=+wb.dataset.dtw;dtRender();return}
     const er=e.target.closest("[data-dte]");if(er){document.getElementById("dte"+er.dataset.dte).classList.toggle("hide");return}
     const me=e.target.closest("[data-dtme]");if(me){n.value=me.dataset.dtme;tn();dtSetSel(dtMine(dtCurW()+1,me.dataset.dtme));dtBuildRender();document.getElementById("dtMsg").textContent="";return}
@@ -740,7 +741,7 @@ function dtBuildRender(){const box=document.getElementById("dtBuild"),w=dtCurW()
       if(i>=0)S.splice(i,1);else{if(S.length>=2)S.shift();S.push(nm)}dtBuildRender()}});
   document.getElementById("dtSave").addEventListener("click",()=>{const w=dtCurW()+1,msg=document.getElementById("dtMsg"),name=n.value.replace(/\s+/g," ").trim(),mob=m.value.replace(/\D/g,"");
     if(!dtOpen(w)){msg.innerHTML='<span class="bad">टीम बनाने का समय ख़त्म।</span>';return}
-    const picks=[];let ok=true;DT_L.forEach(k=>{if(DT.sel[k].length!==2)ok=false;picks.push(...DT.sel[k])});
+    const picks=[];let ok=true;DT_L.forEach(k=>{const S=DT.sel[k].filter(Boolean);if(S.length!==2)ok=false;picks.push(...S)});
     if(!name||mob.length!==10){msg.innerHTML='<span class="bad">नाम और 10 अंक का मोबाइल भरें।</span>';return}
     if(!ok){msg.innerHTML='<span class="bad">हर लिस्ट (A, B, C, D) से 2 रनर चुनें (कुल 8)।</span>';return}
     if(DT_CREDITS&&DT.pp&&dtUsed(DT.pp)>DT_BUDGET){msg.innerHTML=`<span class="bad">बजट से ज़्यादा: ${dtUsed(DT.pp)}/${DT_BUDGET} क्रेडिट। कोई सस्ता रनर चुनें।</span>`;return}
