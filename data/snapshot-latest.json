@@ -1,10 +1,10 @@
 {
- "at": "2026-12-20T11:00+05:30",
+ "at": "2026-12-20T12:00+05:30",
  "this_week": {
   "Chandrabhushan Gaydhane": 89.5,
   "Pankaj Shrirange": 86.4,
   "Mamta Raicha": 77.4,
-  "Manoj Kumar Sharma": 76.6,
+  "Manoj Kumar Sharma": 118.8,
   "Manjusha Agrawal Chopda": 76.2,
   "Navin Tiwari": 75.9,
   "Atul Raicha": 75.7,
@@ -63,7 +63,7 @@
   "Rahul Bohra": 12.5,
   "Murli Khandelwal": 12.2,
   "Sonal Agrawal": 11.8,
-  "KUSHAL KOTHARI": 11.7,
+  "KUSHAL KOTHARI": 37.5,
   "Vineet Raicha": 10.2,
   "Kaushal Sharma": 9.6,
   "Nikita Tiwari": 9.5,
@@ -74,22 +74,5 @@
   "Dr Shirish Agrawal": 2,
   "Yash Jain": 1
  },
- "extra": [
-  {
-   "who": "Ram Thakkar",
-   "km": 7.08,
-   "key": "act-21405280581",
-   "type": "Walk",
-   "date": "12-20 07:50",
-   "el": 5228
-  },
-  {
-   "who": "Vikas Yadav",
-   "km": 8.24,
-   "key": "act-21405068395",
-   "type": "Walk",
-   "date": "12-20 06:39",
-   "el": 5124
-  }
- ]
+ "extra": []
 }

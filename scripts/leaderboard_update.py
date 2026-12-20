@@ -105,10 +105,12 @@ def rule_status(names, mapping, feed=None, extra=None):
         t = x.get("date") or x["added"][5:16].replace("T", " ")
         acts[k] = [x["runner"], parse_t(t), float(x["km"]), x.get("el")]
     out, best = {}, {}
+    # MURLI-approved exceptions to the 11 PM-4 AM rule (e.g. 20 Dec official marathon started 3:59)
+    okn = load(os.path.join(ROOT, "data", "rule-exceptions.json"), {})
     for k, (r, dt, km, el) in acts.items():
         if dt < RULE:
             continue
-        if night(dt, el):
+        if night(dt, el) and k not in okn:
             out[k] = (r, dt, km, "n"); continue
         out[k] = (r, dt, km, "d")
         b = best.get((r, dt.date()))
