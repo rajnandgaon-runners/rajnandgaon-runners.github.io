@@ -86,6 +86,9 @@ button:disabled{opacity:.5;cursor:wait}
 .dlt{border-top:5px solid var(--c);border-radius:12px;background:#fffdf9;padding:10px 12px;margin-top:12px}.dlt h3{margin:0 0 6px;display:flex;justify-content:space-between;color:var(--c);font-size:17px}.dlt h3 b{color:#222}
 .dlr{display:flex;justify-content:space-between;gap:6px;padding:5px 0;border-bottom:1px solid #f1ebe3;font-size:14px;align-items:center}.dlr .ch{flex:1;text-align:right;font-size:12px;color:#6b645c}.dlr .ch i{font-style:normal;background:#f7f2ec;border-radius:6px;padding:1px 6px;margin:1px 0 1px 4px;display:inline-block;white-space:nowrap}.dlr b{min-width:42px;text-align:right;color:var(--c)}
 .dli{font-size:12px;color:#9a928a;margin-top:6px}
+.plgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.plgrid label{display:flex;flex-direction:column;gap:3px}
+.plbar{background:#faf6f0;border-radius:10px;padding:8px 10px;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+.plt td{vertical-align:middle;padding:7px 4px}.plt .note{font-size:11.5px}.plt .note{margin-top:1px}.plin{width:62px;padding:6px 8px;text-align:right;font-weight:700}
 </style>
 </head>
 <body>
@@ -112,6 +115,7 @@ button:disabled{opacity:.5;cursor:wait}
     <button class="tab" data-t="weight">⚖️ वज़न</button>
     <button class="tab" data-t="team">👥 टीम</button>
     <button class="tab" data-t="runner">🏃 रनर</button>
+    <button class="tab" data-t="plan">🧮 प्लानर</button>
     <button class="tab" data-t="dream" style="border-color:#ea580c">🏏 ड्रीम टीम</button>
     <button class="tab" data-t="rules">📜 नियम और पड़ाव</button>
     <button class="tab hide" data-t="admin" id="adminTab">🔧 अपडेट</button>
@@ -147,6 +151,11 @@ button:disabled{opacity:.5;cursor:wait}
     <div class="teamchips" id="teamChips"></div>
     <div class="card" id="teamDetail"></div>
     <div class="card" id="teamWeek"></div>
+  </section>
+
+  <!-- PLANNER -->
+  <section id="t-plan" class="hide">
+    <div class="card" id="planBox"><div class="muted">लोड हो रहा है…</div></div>
   </section>
 
   <!-- RUNNER -->
@@ -544,7 +553,7 @@ function renderAll(){
   renderHeader();renderRoute(states);renderStandings(states);renderTrend(states);
   const top=[...rs].sort((a,b)=>b.km-a.km).slice(0,10);
   document.getElementById("top10").innerHTML=DATA.updates.length?runnerTable(top,true):`<div class="empty">चैलेंज 7 दिसंबर से शुरू। पहला अपडेट सुबह 11 बजे।</div>`;
-  renderTeam(states,rs);renderWeek();renderCP();renderDay();
+  renderTeam(states,rs);renderWeek();renderCP();renderDay();renderPlan();
   const sel=document.getElementById("runnerSel");
   if(!sel.options.length){sel.innerHTML=TEAMS.map(t=>`<optgroup label="${t.emoji} ${t.name}">`+t.runners.map(r=>`<option>${esc(r[0])}</option>`).join("")+`</optgroup>`).join("");
     const saved=localStorage.getItem("kh_runner"); if(saved&&RUNNERS.some(r=>r.name===saved)) sel.value=saved;}
@@ -561,6 +570,103 @@ document.getElementById("teamChips").addEventListener("click",e=>{const b=e.targ
 document.getElementById("runnerSel").addEventListener("change",e=>{localStorage.setItem("kh_runner",e.target.value);renderRunner(window._rs)});
 document.body.addEventListener("click",e=>{const g=e.target.closest("[data-wname]");if(g){show("weight");const s=document.getElementById("wsName");s.value=g.dataset.wname;const c=document.getElementById("wSelf");c.scrollIntoView({behavior:"smooth",block:"start"});setTimeout(()=>{const m=document.getElementById("wsMob");if(m&&!m.value)m.focus()},400);return}
   const a=e.target.closest("[data-runner]");if(a){e.preventDefault();const sel=document.getElementById("runnerSel");sel.value=a.dataset.runner;localStorage.setItem("kh_runner",sel.value);renderRunner(window._rs);show("runner");scrollTo(0,0)}});
+
+// Team target planner (MURLI 21 Dec): captains split the km their team still needs to a checkpoint among their runners.
+// Plan is saved on the phone (localStorage) and shared as a link (#plan=...). Progress = km since the plan's base update, so it refreshes with every Strava update.
+const PL_OUT=["Murli Khandelwal"]; // not running for a team any more (15 Dec); km before that still count in the team total
+const PL_EN={pg:"Pangong",nb:"Nubra",zk:"Zanskar",sd:"Sindhu"};
+let plTeam=localStorage.getItem("kh_pl_team")||TEAMS[0].id, plShared=null;
+const plKey=t=>"kh_plan_"+t;
+const b64e=s=>btoa(unescape(encodeURIComponent(s))), b64d=s=>decodeURIComponent(escape(atob(s)));
+function plUpdateAt(at){const ups=DATA.updates;let u=null;for(const x of ups){if(Date.parse(x.at)<=Date.parse(at))u=x}return u||ups[0]}
+function plUpdateBefore(ms){let u=null;for(const x of DATA.updates){if(Date.parse(x.at)<=ms)u=x}return u}
+function plDefault(t){const last=DATA.updates[DATA.updates.length-1],km=teamKm(last,t);let c=CPS.findIndex(cp=>cp.km>km);if(c<0)c=CPS.length-1;
+  return {t:t.id,c,by:CPS[c].cut,at:last?last.at:new Date().toISOString(),k:t.runners.map(()=>0)}}
+function plGet(t){if(plShared&&plShared.t===t.id)return plShared;
+  try{const p=JSON.parse(localStorage.getItem(plKey(t.id))||"null");if(p&&p.t===t.id&&CPS[p.c]){p.k=t.runners.map((_,i)=>+(p.k||[])[i]||0);return p}}catch(e){}
+  return plDefault(t)}
+function plSave(p){plShared=null;localStorage.setItem(plKey(p.t),JSON.stringify(p))}
+const plEnd=by=>new Date(by+"T23:59:59+05:30").getTime();
+function plCalc(t,p){
+  const ups=DATA.updates,last=ups[ups.length-1],lastMs=last?Date.parse(last.at):Date.now();
+  const base=plUpdateAt(p.at),goal=CPS[p.c].km,end=plEnd(p.by);
+  const wk=plUpdateBefore(lastMs-7*864e5)||ups[0];const wkDays=Math.max(1,(lastMs-Date.parse(wk.at))/864e5);
+  const daysLeft=Math.max(0,(end-lastMs)/864e5),daysAll=Math.max(0.5,(end-Date.parse(base.at))/864e5);
+  const rows=t.runners.map(([n,target],i)=>{const now=kmAt(last,n),b=kmAt(base,n),out=PL_OUT.includes(n);
+    const pace=out?0:Math.max(0,(now-kmAt(wk,n))/wkDays);const plan=out?0:p.k[i]||0,done=Math.max(0,now-b),left=Math.max(0,plan-done);
+    return {n,i,target,now,pace,plan,done,left,out,lk:locked(n),perDay:daysLeft>0?left/daysLeft:left}});
+  const teamNow=teamKm(last,t),teamBase=teamKm(base,t),need0=Math.max(0,goal-teamBase),needNow=Math.max(0,goal-teamNow);
+  const planSum=rows.reduce((s,r)=>s+r.plan,0),doneSum=teamNow-teamBase,pace=rows.reduce((s,r)=>s+r.pace,0)+0;
+  const teamPace=Math.max(0,(teamNow-teamKm(wk,t))/wkDays);
+  return {rows,goal,end,daysLeft,daysAll,teamNow,teamBase,need0,needNow,planSum,doneSum,teamPace,base,last,wkDays}}
+const plDate=ms=>new Date(ms).toLocaleDateString("hi-IN",{day:"numeric",month:"short",timeZone:"Asia/Kolkata"});
+function plAuto(t,p,mode){const C=plCalc(t,p),act=C.rows.filter(r=>!r.out);
+  const w=act.map(r=>mode==="pace"?r.pace:mode==="target"?r.target:mode==="eq"?1:0);
+  let tot=w.reduce((a,b)=>a+b,0);if(mode==="pace"&&tot<=0){w.fill(1);tot=act.length}
+  p.k=t.runners.map(()=>0);
+  if(mode!=="clear"&&tot>0)act.forEach((r,j)=>{p.k[r.i]=Math.ceil(C.need0*w[j]/tot)});
+  return p}
+function renderPlan(){const el=document.getElementById("planBox");if(!el||!DATA.updates.length)return;
+  const t=TEAMS.find(x=>x.id===plTeam)||TEAMS[0],p=plGet(t),C=plCalc(t,p),cp=CPS[p.c],c=t.color;
+  const gap=C.planSum-C.need0, reached=C.teamNow>=C.goal;
+  const eta=C.teamPace>0?Date.parse(C.last.at)+C.needNow/C.teamPace*864e5:null;
+  const others=TEAMS.map(x=>{const now=teamKm(C.last,x),wk=plUpdateBefore(Date.parse(C.last.at)-7*864e5)||DATA.updates[0],pc=Math.max(0,(now-teamKm(wk,x))/C.wkDays);
+    return {x,now,pc,eta:now>=C.goal?0:pc>0?Date.parse(C.last.at)+(C.goal-now)/pc*864e5:Infinity}}).sort((a,b)=>a.eta-b.eta);
+  const lt=new Date(C.last.at).toLocaleString("hi-IN",{timeZone:"Asia/Kolkata",day:"numeric",month:"short",hour:"numeric",minute:"2-digit"});
+  const bt=new Date(C.base.at).toLocaleString("hi-IN",{timeZone:"Asia/Kolkata",day:"numeric",month:"short",hour:"numeric",minute:"2-digit"});
+  const cpOpts=CPS.map((x,i)=>`<option value="${i}"${i===p.c?" selected":""}>${x.name.replace(/[🚩🏆]/gu,"").trim()} · ${fmt(x.km)} km</option>`).join("");
+  const rows=[...C.rows].sort((a,b)=>a.out-b.out||b.plan-a.plan||b.pace-a.pace);
+  el.innerHTML=`<div style="--c:${c}">
+  <h2 style="margin-bottom:2px">🧮 टीम टारगेट प्लानर</h2>
+  <div class="muted" style="margin-bottom:10px">कप्तान/टीम तय करें कि पड़ाव तक कौन कितने km दौड़ेगा। "हुआ" वाला हिस्सा हर Strava अपडेट (सुबह 11 और रात 9) के साथ अपने-आप ताज़ा होता है।</div>
+  <div class="teamchips">${TEAMS.map(x=>`<button class="chip${x.id===t.id?" on":""}" style="--c:${x.color}" data-plteam="${x.id}">${x.emoji} ${x.name}</button>`).join("")}</div>
+  ${plShared&&plShared.t===t.id?`<div class="empty" style="margin-bottom:10px">📥 यह प्लान शेयर किए गए लिंक से खुला है। <button class="chip on" style="--c:${c};padding:4px 10px;margin-left:4px" id="plKeep">💾 अपने फ़ोन में सेव करें</button></div>`:""}
+  <div class="plgrid"><label><span class="muted">लक्ष्य (पड़ाव)</span><select id="plCp">${cpOpts}</select></label>
+  <label><span class="muted">कब तक</span><input type="date" id="plBy" value="${p.by}" min="2026-12-07" max="2027-03-07"></label></div>
+  <div class="note" style="margin:4px 0 8px">कट-ऑफ़: ${cp.label}। पड़ाव जीतने के लिए पहले पहुँचना ज़रूरी है, इसलिए चाहें तो पहले की तारीख़ चुनें।</div>
+  <div class="stats">
+   <div class="stat"><div class="l">टीम अभी</div><div class="v" style="color:${c}">${fmt1(C.teamNow)}</div></div>
+   <div class="stat"><div class="l">${reached?"पड़ाव":"बाकी km"}</div><div class="v">${reached?"✅ पूरा":fmt1(C.needNow)}</div></div>
+   <div class="stat"><div class="l">बचे दिन</div><div class="v">${fmt1(C.daysLeft)}</div></div>
+   <div class="stat"><div class="l">रोज़ चाहिए</div><div class="v">${reached?"–":C.daysLeft>0?fmt1(C.needNow/C.daysLeft):"⏰"}</div></div>
+   <div class="stat"><div class="l">पिछले 7 दिन की रफ़्तार</div><div class="v">${fmt1(C.teamPace)}<span style="font-size:13px;font-weight:600"> /दिन</span></div></div></div>
+  ${reached?"":`<div class="note" style="margin-bottom:6px">${eta?`इसी रफ़्तार से ${cp.name} पहुँचेंगे: <b>${plDate(eta)}</b> ${eta<=C.end?'<span class="ok">✅ समय पर</span>':'<span class="bad">⚠️ देर से, रफ़्तार बढ़ानी होगी</span>'}`:"अभी रफ़्तार का डेटा नहीं"}</div>`}
+  <div class="note" style="margin-bottom:12px">🏁 ${cp.name} की रेस (पिछले 7 दिन की रफ़्तार से अनुमान): ${others.map(o=>`<b style="color:${o.x.color}">${o.x.emoji} ${o.x.name}</b> ${o.eta===0?"✅ पहुँच गई":o.eta===Infinity?"–":plDate(o.eta)}`).join(" · ")}</div>
+  <div class="plbar"><b>प्लान कुल: ${fmt(C.planSum)} / ${fmt(C.need0)} km</b> ${C.planSum===0?'<span class="muted">नीचे हर रनर के km भरें या बटन से अपने-आप बाँटें</span>':gap>=0?'<span class="ok">✅ प्लान लक्ष्य के लिए काफ़ी है</span>':`<span class="bad">⚠️ ${fmt(-gap)} km कम</span>`}</div>
+  <div style="display:flex;flex-wrap:wrap;gap:6px;margin:8px 0"><span class="muted" style="align-self:center">अपने-आप बाँटें:</span>
+   <button class="chip" style="--c:${c};padding:5px 10px" data-plauto="pace">📈 रफ़्तार के हिसाब से</button>
+   <button class="chip" style="--c:${c};padding:5px 10px" data-plauto="target">🎯 निजी टारगेट के हिसाब से</button>
+   <button class="chip" style="--c:${c};padding:5px 10px" data-plauto="eq">⚖️ बराबर</button>
+   <button class="chip" style="--c:#7a736b;padding:5px 10px" data-plauto="clear">🧹 खाली</button></div>
+  <div class="note">प्लान ${bt} के अपडेट से गिना जा रहा है (तब टीम ${fmt1(C.teamBase)} km थी, ${fmt1(C.need0)} km चाहिए थे) · आख़िरी अपडेट ${lt}</div>
+  <table class="plt"><tr><th>रनर</th><th class="r" style="width:70px">प्लान km</th><th style="width:31%">हुआ / बाकी</th></tr>
+  ${rows.map(r=>{const pc=r.plan?Math.min(100,r.done/r.plan*100):0;return `<tr><td>${r.i===0?"⭐ ":""}${esc(r.n)}${r.lk?' <span class="badge" style="background:#fde7d6;color:#c2410c">⚖️ वज़न बाकी</span>':""}<div class="note">कुल ${fmt1(r.now)} km · 7 दिन ${fmt1(r.pace*7)} km${r.target?` · निजी टारगेट ${r.target}`:""}</div></td>
+   <td class="r">${r.out?'<span class="muted" style="font-size:12px">टीम से बाहर</span>':`<input type="number" min="0" step="1" inputmode="numeric" data-plkm="${r.i}" value="${r.plan||""}" placeholder="0" class="plin">`}</td>
+   <td>${r.out?"":r.plan?`<div class="mini"><i style="width:${pc}%"></i></div><div class="note">${fmt1(r.done)} / ${fmt(r.plan)} km ${r.left<=0?'<span class="ok">✅ पूरा</span>':`· ${fmt1(r.left)} बाकी${C.daysLeft>0?` · <b>${fmt1(r.perDay)}/दिन</b>`:""}`}</div>`:r.done?`<div class="note">${fmt1(r.done)} km हुए</div>`:'<span class="muted">–</span>'}</td></tr>`}).join("")}</table>
+  <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px">
+   <button class="btnx" id="plShare">📤 WhatsApp के लिए कॉपी (लिंक के साथ)</button>
+   <button class="btnx" style="background:#7a736b" id="plReset">🔄 आज से नया प्लान</button></div>
+  <div id="plMsg" class="note ok" style="margin-top:6px"></div>
+  <div class="note muted" style="font-size:12px;margin-top:8px">प्लान इसी फ़ोन में सेव रहता है। टीम के साथ बाँटने के लिए "कॉपी" दबाकर WhatsApp ग्रुप में डालें: लिंक खोलने वाले सभी को यही प्लान और हर अपडेट के बाद की ताज़ा प्रगति दिखेगी। "आज से नया प्लान" दबाने पर गिनती आख़िरी अपडेट से शुरू होती है। km के नियम (वज़न, दिन की एक एक्टिविटी, रात 11-4) वही हैं जो ऐप में हैं।</div></div>`}
+function plLink(p){return location.origin+location.pathname+"#plan="+encodeURIComponent(b64e(JSON.stringify(p)))}
+function plText(t,p){const C=plCalc(t,p),cp=CPS[p.c],r1=x=>Math.round(x*10)/10;const end=new Date(p.by+"T12:00:00+05:30");
+  let s=`*Team ${PL_EN[t.id]}* ${t.emoji} plan: *${cp.name.replace(/[🚩🏆]/gu,"").trim()} ${cp.km} km* by *${end.getUTCDate()} ${MEN[end.getUTCMonth()]}*\nTeam now ${r1(C.teamNow)} km · ${r1(C.needNow)} km to go · ${r1(C.daysLeft)} days (${C.daysLeft>0?r1(C.needNow/C.daysLeft):"-"} km/day)\n\n`;
+  s+=C.rows.filter(r=>!r.out&&(r.plan||r.done)).sort((a,b)=>b.plan-a.plan).map((r,i)=>`${i+1} ${r.n} - ${r.plan} km (done ${r1(r.done)}${r.left>0&&C.daysLeft>0?`, ${r1(r.perDay)}/day`:r.plan&&r.left<=0?" ✅":""})`).join("\n");
+  s+=`\n--------------------------------\nPlan total - *${C.planSum}/${Math.ceil(C.need0)} km* · done ${r1(C.doneSum)}\nLive plan: ${plLink(p)}`;return s}
+(function(){const pb=document.getElementById("planBox");if(!pb)return;
+ const cur=()=>{const t=TEAMS.find(x=>x.id===plTeam)||TEAMS[0];return {t,p:plGet(t)}};
+ pb.addEventListener("click",e=>{const tb=e.target.closest("[data-plteam]");if(tb){plTeam=tb.dataset.plteam;localStorage.setItem("kh_pl_team",plTeam);renderPlan();return}
+  const ab=e.target.closest("[data-plauto]");if(ab){const {t,p}=cur();plSave(plAuto(t,p,ab.dataset.plauto));renderPlan();return}
+  if(e.target.id==="plKeep"){plSave(plShared);renderPlan();return}
+  if(e.target.id==="plReset"){const {t,p}=cur();const last=DATA.updates[DATA.updates.length-1];const d=plDefault(t);p.at=d.at;if(teamKm(last,t)>=CPS[p.c].km){p.c=d.c;p.by=d.by}p.k=t.runners.map(()=>0);plSave(p);renderPlan();return}
+  if(e.target.id==="plShare"){const {t,p}=cur();const txt=plText(t,p);(navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>{document.getElementById("plMsg").textContent="✅ कॉपी हो गया, WhatsApp में पेस्ट करें"}).catch(()=>{prompt("कॉपी करें:",txt)})}});
+ pb.addEventListener("change",e=>{const {t,p}=cur();
+  if(e.target.dataset.plkm!==undefined){p.k[+e.target.dataset.plkm]=Math.max(0,Math.round(+e.target.value||0));plSave(p);renderPlan();return}
+  if(e.target.id==="plCp"){p.c=+e.target.value;p.by=CPS[p.c].cut;plSave(p);renderPlan();return}
+  if(e.target.id==="plBy"&&e.target.value){p.by=e.target.value;plSave(p);renderPlan()}});
+ const m=location.hash.match(/^#plan=(.+)$/);if(m){try{const p=JSON.parse(b64d(decodeURIComponent(m[1])));const t=TEAMS.find(x=>x.id===p.t);
+   if(t&&CPS[p.c]&&/^\d{4}-\d\d-\d\d$/.test(p.by)){p.k=t.runners.map((_,i)=>Math.max(0,Math.round(+(p.k||[])[i]||0)));plShared=p;plTeam=t.id;setTimeout(()=>show("plan"),0)}}catch(err){}}
+})();
 
 // Checkpoint winners (MURLI 11 Dec): first team to reach each checkpoint's km. Same-day tie -> team whose crossing activity FINISHED first (start + elapsed), decided manually from Strava and recorded in CP_WIN.
 const CP_WIN={0:{team:"nb",at:"2026-12-14T05:21+05:30"},1:{team:"zk",at:"2026-12-21T08:39+05:30"}}; // Khardungla Top: Zanskar, Gaurav Parakh 8.1 km run finished 08:39:45 IST 21 Dec (team 2,055 km). // North Pullu: Nubra, Pankaj run finished 05:20:52 (Zanskar 08:36 Shailendra, Sindhu 09:15 Satpal, same day). e.g. 0:{team:"sd",at:"2026-12-20T07:41+05:30"}
