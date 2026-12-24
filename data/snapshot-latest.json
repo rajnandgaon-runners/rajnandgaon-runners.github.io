@@ -129,6 +129,14 @@
    "type": "Walk",
    "date": "12-23 18:09",
    "el": 5493
+  },
+  {
+   "who": "Kaushal",
+   "km": 6.03,
+   "key": "manual-kaushal-21445886725",
+   "type": "Run",
+   "date": "12-23 22:00",
+   "el": 3420
   }
  ]
 }
