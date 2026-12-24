@@ -1,5 +1,5 @@
 {
- "at": "2026-12-24T12:25+05:30",
+ "at": "2026-12-24T21:15+05:30",
  "this_week": {
   "Pankaj Shrirange": 71.6,
   "Sonal Raicha": 57.2,
@@ -15,30 +15,33 @@
   "Chandrabhushan Gaydhane": 33.9,
   "RAVI GOLCHHA": 33,
   "Arpit Jain": 32,
+  "Vinay Sahu": 31.1,
   "Jitesh Jain": 30.1,
   "Suraj Gupta 🇮🇳": 27.8,
   "Nilesh Jain": 27.7,
+  "Akash Jain": 27.6,
   "Jitendra Sharma": 26.6,
   "Saurabh Agrawal": 26.6,
   "Nikunj Singhal": 26.3,
   "Priyanka S": 26.2,
+  "Hardeep Kaur🇮🇳": 25.7,
   "Divesh Raicha": 25,
-  "Vinay Sahu": 25,
   "Dr. Gaurav Sakhare": 25,
+  "Murli Khandelwal": 23.8,
   "Girdhari Lal Panjwani": 23.3,
+  "Nikket Kumarr Jain": 23.1,
   "Vinita Tiwari": 22.1,
-  "Akash Jain": 21.6,
+  "Jitendra Ganshani": 22.1,
   "Prateek Khandelwal": 21.1,
   "Mahesh Bajaj": 20.9,
-  "Hardeep Kaur🇮🇳": 20.6,
   "Jayesh Kothari": 20.2,
   "Naveen Jain": 19.8,
   "Kunal Sharma": 19.1,
-  "Jitendra Ganshani": 18.6,
+  "Ankit Aadi Sharma": 19,
   "Vikas Yadav": 18.1,
-  "Murli Khandelwal": 17.7,
   "Lokesh Agrawal": 16.8,
   "Jasvinder Singh": 16.7,
+  "ANSHU SHARMA": 16.3,
   "Ramandeep Singh Bhatia": 16.2,
   "gaurav parakh": 16.1,
   "Sandhya Rajesh Sahu": 15.5,
@@ -47,14 +50,12 @@
   "Vinay Jain": 15,
   "KUSHAL KOTHARI": 14,
   "Dr. Pawan Jethani RUNAHOLICS": 13.9,
-  "Nikket Kumarr Jain": 13,
   "Sonal Agrawal": 12.4,
   "Krupa Thakker": 12.2,
-  "Ankit Aadi Sharma": 12,
-  "ANSHU SHARMA": 11.1,
   "Vineet Raicha": 10.2,
   "Rahul Bohra": 8.2,
   "devesh khandelwal": 8,
+  "Alok Khandelwal": 8,
   "Greaty Singh 🇮🇳": 7.1,
   "🇮🇳Gagan Deep Singh🇮🇳": 6.9,
   "Shailendra awchat": 6.5,
@@ -67,76 +68,28 @@
  },
  "extra": [
   {
-   "who": "Rajiv Nahata",
-   "km": 10.02,
-   "key": "act-21450154814",
-   "type": "Walk",
-   "date": "12-24 07:26",
-   "el": 6313
-  },
-  {
-   "who": "Omprakash Sahu",
-   "km": 5.33,
-   "key": "act-21450093726",
-   "type": "Walk",
-   "date": "12-24 08:00",
-   "el": 2968
-  },
-  {
-   "who": "Omprakash Sahu",
-   "km": 1.32,
-   "key": "act-21450215675",
-   "type": "Walk",
-   "date": "12-24 08:57",
-   "el": 1093
-  },
-  {
-   "who": "Omprakash Sahu",
-   "km": 0.53,
-   "key": "act-21450093724",
-   "type": "Walk",
-   "date": "12-23 13:01",
-   "el": 831
-  },
-  {
-   "who": "Anshu Bagga",
-   "km": 8.41,
-   "key": "act-21450154748",
-   "type": "Walk",
-   "date": "12-24 08:14",
-   "el": 3481
-  },
-  {
    "who": "Vinod Pawar",
-   "km": 3.0,
-   "key": "act-21445084081",
+   "km": 5.04,
+   "key": "act-21455610281",
    "type": "Walk",
-   "date": "12-23 21:04",
-   "el": 2139
+   "date": "12-24 19:17",
+   "el": 3247
   },
   {
-   "who": "Anurag Agrawal",
-   "km": 3.09,
-   "key": "act-21446254749",
+   "who": "Prabhjot",
+   "km": 2.27,
+   "key": "act-21455735298",
    "type": "Walk",
-   "date": "12-23 23:08",
-   "el": 1646
+   "date": "12-24 19:50",
+   "el": 1900
   },
   {
-   "who": "Alok Khandelwal",
-   "km": 5.0,
-   "key": "act-21444197594",
+   "who": "Danish Ali",
+   "km": 7.16,
+   "key": "act-21455871735",
    "type": "Walk",
-   "date": "12-23 18:09",
-   "el": 5493
-  },
-  {
-   "who": "Ankit Sharma",
-   "km": 3.0,
-   "key": "manual-ankit-21445813467",
-   "type": "Run",
-   "date": "12-23 20:00",
-   "el": 1800
+   "date": "12-24 19:17",
+   "el": 4641
   }
  ]
 }
