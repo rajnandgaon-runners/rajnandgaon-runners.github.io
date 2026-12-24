@@ -86,6 +86,10 @@ button:disabled{opacity:.5;cursor:wait}
 .dlt{border-top:5px solid var(--c);border-radius:12px;background:#fffdf9;padding:10px 12px;margin-top:12px}.dlt h3{margin:0 0 6px;display:flex;justify-content:space-between;color:var(--c);font-size:17px}.dlt h3 b{color:#222}
 .dlr{display:flex;justify-content:space-between;gap:6px;padding:5px 0;border-bottom:1px solid #f1ebe3;font-size:14px;align-items:center}.dlr .ch{flex:1;text-align:right;font-size:12px;color:#6b645c}.dlr .ch i{font-style:normal;background:#f7f2ec;border-radius:6px;padding:1px 6px;margin:1px 0 1px 4px;display:inline-block;white-space:nowrap}.dlr b{min-width:42px;text-align:right;color:var(--c)}
 .dli{font-size:12px;color:#9a928a;margin-top:6px}
+.qf{display:grid;grid-template-columns:1fr 1fr;gap:10px}.qf label{display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--mute);min-width:0}.qf .w2{grid-column:1/3}.qf .hide{display:none}.qf input,.qf select,.qf textarea{color:var(--ink);font-size:16px;min-width:0}
+.qt{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.qt button{border:2px solid var(--line);background:#fff;border-radius:12px;padding:10px 6px;font:inherit;font-size:14px;font-weight:600;cursor:pointer;color:var(--ink)}.qt button.on{border-color:var(--acc);background:#fff7ed;color:#c2410c}
+.qi{border:1px solid var(--line);border-left:5px solid var(--c);border-radius:12px;padding:10px 12px;margin-top:10px;background:#fffdf9;overflow-wrap:anywhere}.qi .qs{float:right;font-size:13px;font-weight:700;margin-left:8px}.qi img{max-width:100%;border-radius:10px;margin-top:8px;display:block}
+.qw{background:#fff7ed;border-radius:8px;padding:5px 9px;font-size:13px;color:#9a3412;margin-top:6px}
 .plgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.plgrid label{display:flex;flex-direction:column;gap:3px}
 .plbar{background:#faf6f0;border-radius:10px;padding:8px 10px;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
 .plt td{vertical-align:middle;padding:7px 4px}.plt .note{font-size:11.5px}.plt .note{margin-top:1px}.plin{width:62px;padding:6px 8px;text-align:right;font-weight:700}
@@ -117,6 +121,7 @@ button:disabled{opacity:.5;cursor:wait}
     <button class="tab" data-t="runner">🏃 रनर</button>
     <button class="tab" data-t="plan">🧮 प्लानर</button>
     <button class="tab" data-t="dream" style="border-color:#ea580c">🏏 ड्रीम टीम</button>
+    <button class="tab hide" data-t="query" id="queryTab">🙋 क्वेरी</button>
     <button class="tab" data-t="rules">📜 नियम और पड़ाव</button>
     <button class="tab hide" data-t="admin" id="adminTab">🔧 अपडेट</button>
   </div>
@@ -231,10 +236,37 @@ button:disabled{opacity:.5;cursor:wait}
     </div>
   </section>
 
+  <!-- QUERY (MURLI 24 Dec): runners report missing / wrong / manual activities, MURLI approves in the admin tab -->
+  <section id="t-query" class="hide">
+    <div class="card">
+      <h2>🙋 एक्टिविटी की क्वेरी भेजें</h2>
+      <div class="empty" style="margin-bottom:10px"><b>पहले Strava, फिर क्वेरी:</b> हर एक्टिविटी (मैनुअल / ट्रेडमिल भी) पहले Strava पर डालें। 11 बजे या 9 बजे के अपडेट के बाद भी ऐप में न दिखे, तभी यहाँ क्वेरी भेजें।</div>
+      <p class="muted" style="margin-top:0"> एडमिन की मंज़ूरी के बाद ही km जुड़ेंगे या बदलेंगे, अगले 11 बजे / 9 बजे के अपडेट में।</p>
+      <div class="qf">
+        <label class="w2">रनर<select id="qName"></select></label>
+        <div class="qt w2" id="qType"><button data-q="missing">🔍 एक्टिविटी नहीं दिख रही</button><button data-q="fix">✏️ तारीख़ या km गलत</button><button data-q="manual">✍️ मैनुअल / ट्रेडमिल</button></div>
+        <label class="w2" id="qActL">कौन सी एक्टिविटी गलत है?<select id="qAct"></select></label>
+        <div class="note w2" id="qHint" style="margin:0"></div>
+        <label><span id="qDateL">तारीख़</span><input type="date" id="qDate"></label>
+        <label>शुरू होने का समय<input type="time" id="qTime"></label>
+        <label><span id="qKmL">km</span><input type="number" id="qKm" step="0.01" min="0.1" max="250" inputmode="decimal" placeholder="जैसे 5.2"></label>
+        <label>कुल समय, मिनट (वैकल्पिक)<input type="number" id="qMin" step="1" min="1" max="2880" inputmode="numeric" placeholder="जैसे 42"></label>
+        <label class="w2" id="qKindL">रन या वॉक<select id="qKind"><option value="Run">🏃 रन</option><option value="Walk">🚶 वॉक</option></select></label>
+        <label class="w2" id="qLinkL"><span id="qLinkT">Strava लिंक</span><input type="url" id="qLink" maxlength="300" placeholder="https://www.strava.com/activities/…"></label>
+        <label class="w2"><span id="qPhotoL">फ़ोटो</span><input type="file" id="qPhoto" accept="image/*"></label>
+        <label class="w2">छोटा नोट (वैकल्पिक)<textarea id="qNote" rows="2" maxlength="300"></textarea></label>
+        <label class="w2">मोबाइल नंबर (सिर्फ़ एडमिन को दिखेगा)<input type="tel" id="qMob" inputmode="numeric" maxlength="10" placeholder="10 अंक"></label>
+      </div>
+      <button class="btnx" id="qSend" style="margin-top:12px;width:100%;background:#ea580c">📨 क्वेरी भेजें</button>
+      <div id="qMsg" class="note" style="margin-top:8px;font-size:14px" role="status"></div>
+    </div>
+    <div class="card"><h2>📬 भेजी गई क्वेरी</h2><div id="qList"></div></div>
+  </section>
+
   <section id="t-rules" class="hide">
     <div class="grid g5" id="cpCards" style="margin-bottom:14px"></div>
     <div class="grid g2">
-      <div class="card"><h2>🏃🚶 क्या गिना जाएगा</h2>Strava पर Run और Walk, दोनों के km। ट्रेडमिल / मैनुअल एंट्री भी मान्य है, अगर साथ में फ़ोटो लगी हो। Activity visibility <b>"Everyone"</b> रखें, वरना km नहीं गिने जाएंगे।</div>
+      <div class="card"><h2>🏃🚶 क्या गिना जाएगा</h2>Strava पर Run और Walk, दोनों के km। ट्रेडमिल / मैनुअल एंट्री भी मान्य है, अगर साथ में फ़ोटो लगी हो। हर एंट्री पहले Strava पर डालें; अपडेट के बाद भी ऐप में न दिखे तो क्वेरी भेजें। Activity visibility <b>"Everyone"</b> रखें, वरना km नहीं गिने जाएंगे।</div>
       <div class="card" style="border:2px solid #4338ca"><h2>☝️ 19 दिसंबर से नए नियम</h2>चैलेंज में संतुलन बनाए रखने के लिए 19.12.2026 से:<br>1. <b>एक दिन में सिर्फ़ एक एक्टिविटी</b> गिनी जाएगी (ONE ACTIVITY ONLY PER DAY)। एक से ज़्यादा रन/वॉक करने पर सिर्फ़ <b>सबसे लंबी</b> (सबसे ज़्यादा km वाली) गिनी जाएगी।<br>2. <b>रात 11 बजे से सुबह 4 बजे तक</b> कोई एक्टिविटी नहीं गिनी जाएगी। रन रात 11 बजे से पहले ख़त्म करके Strava पर रिकॉर्ड करें, या सुबह 4 बजे के बाद शुरू करें (NO ACTIVITY BETWEEN 11 PM TO 4 AM)।<br><span class="muted" style="font-size:13px">लॉग में न गिनी गई एक्टिविटी <s>कटे हुए km</s> के साथ दिखेगी: ✖ = उस दिन की सबसे लंबी नहीं, 🌙 = रात 11 से सुबह 4 के बीच।</span></div>
       <div class="card"><h2>🏆 विजेता</h2>जो टीम सबसे पहले <span class="goalTxt"></span> km (लेह) पूरे करेगी।</div>
       <div class="card"><h2>🏁 हर पड़ाव का विजेता</h2>हर पड़ाव (नॉर्थ पुल्लू, खारदुंगला टॉप, साउथ पुल्लू, मेंढक मोड़, लेह) का अलग विजेता होगा: जो टीम <b>सबसे पहले</b> उस पड़ाव के km तक पहुँचे। अगर दो टीमें <b>एक ही दिन</b> पार करें, तो जिस टीम की वह एक्टिविटी (जिससे कुल पड़ाव तक पहुँचा) <b>पहले ख़त्म हुई</b>, वह विजेता। ख़त्म होने का समय = एक्टिविटी शुरू होने का समय + उसमें लगा कुल समय। सिर्फ़ "Everyone" visibility वाली एक्टिविटी गिनी जाएँगी; बाद में public की गई एक्टिविटी जीत तय करने में नहीं गिनी जाएगी।</div>
@@ -248,6 +280,12 @@ button:disabled{opacity:.5;cursor:wait}
 
   <!-- ADMIN -->
   <section id="t-admin" class="hide">
+    <div class="card" style="border:2px solid #ea580c">
+      <h2>🙋 क्वेरी मंज़ूरी <span id="qaN"></span></h2>
+      <div id="qaLogin" style="display:grid;grid-template-columns:1fr auto;gap:8px"><input type="password" id="qaPin" autocomplete="current-password" placeholder="एडमिन PIN"><button class="btnx" id="qaGo">खोलें</button></div>
+      <div id="qaMsg" class="note" style="font-size:14px" role="status"></div>
+      <div id="qaList"></div>
+    </div>
     <div class="card">
       <h2>🔧 km अपडेट करें</h2>
       <p class="muted">हर रनर का 7 दिसंबर से अब तक का <b>कुल</b> km डालें (Strava, Run + Walk)। फिर "फ़ाइल बनाएँ" दबाएँ और नई <code>khardungla-data.json</code> साइट पर अपलोड करें।</p>
@@ -267,7 +305,7 @@ button:disabled{opacity:.5;cursor:wait}
     </div>
   </section>
 
-  <p class="muted" style="margin-top:20px">स्रोत: Strava (Run + Walk, visibility Everyone)। किसी के km में गड़बड़ हो तो अपने टीम कप्तान को बताएं।</p>
+  <p class="muted" style="margin-top:20px">स्रोत: Strava (Run + Walk, visibility Everyone)। किसी के km में गड़बड़ हो तो <a href="#query" onclick="if(!document.getElementById('queryTab').classList.contains('hide')){show('query');scrollTo(0,0)}return false" style="color:inherit">क्वेरी भेजें</a> या अपने टीम कप्तान को बताएं।</p>
 </div>
 
 <script>
@@ -487,6 +525,7 @@ function renderDay(){const el=document.getElementById("dayLog");if(!el)return;
   `<div class="dli" style="margin-top:8px">🏃 रन · 🚶 वॉक · समय IST · हर Strava अपडेट के साथ ताज़ा होता है।<br>19 दिसंबर से: दिन की सिर्फ़ सबसे लंबी एक्टिविटी गिनी जाती है (<s>कटे km</s> ✖), रात 11 से सुबह 4 की एक्टिविटी नहीं (🌙)।</div>`}
 document.getElementById("dayLog").addEventListener("click",e=>{const d=logDays(),i=d.indexOf(dayKey);if(e.target.id==="dlPrev"&&i>0){dayKey=d[i-1];renderDay()}if(e.target.id==="dlNext"&&i<d.length-1){dayKey=d[i+1];renderDay()}});
 let ACTS=null;
+const Q={ready:false,list:[],done:{},type:"missing",pin:"",adm:null}; // runner queries, see "QUERY + APPROVAL" below
 fetch("khardungla-activities.json?ts="+Date.now()).then(r=>r.ok?r.json():{runners:{}}).catch(()=>({runners:{}})).then(d=>{ACTS=d.runners||{};renderDay();if(window.dtRender&&DT.ready)dtRender();if(window._rs)renderWeek();const s=document.getElementById("runnerSel");if(s&&s.value&&window._rs)renderRunner(window._rs)});
 const MON=["जन॰","फ़र॰","मार्च","अप्रैल","मई","जून","जुल॰","अग॰","सित॰","अक्टू॰","नव॰","दिस॰"];
 function logDate(t){const[m,dd]=t.slice(0,5).split("-");return `${+dd} ${MON[+m-1]}`+(t.length>6?` · ${t.slice(6)}`:"")}
@@ -497,7 +536,7 @@ function renderLog(r){const el=document.getElementById("runnerLog");if(!el)retur
   el.innerHTML=`<h3 style="margin:0 0 6px">📒 एक्टिविटी लॉग <span class="muted" style="font-size:13px;font-weight:400">(${L.length} एक्टिविटी · ${fmt1(tot)} km)</span></h3>`+
    (L.length?`<div style="border:1px solid #ebe3d8;border-radius:12px;overflow:hidden">`+L.map(a=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border-bottom:1px solid #f1ebe3;font-size:15px"><span>${ic(a[2])} ${logDate(a[0])} <span class="muted" style="font-size:12px">${/^Run$/.test(a[2])?"":esc(a[2])}</span></span><span>${a[4]?`<s class="muted">${fmt1(a[5])} km</s> <span style="font-size:12px">${a[4]==="n"?"🌙 रात 11-4":"✖ दिन की सबसे लंबी नहीं"}</span>`:`<b style="color:${r.team.color}">${fmt1(a[1])} km</b>`}${a[3]?` <a href="https://www.strava.com/activities/${a[3]}" target="_blank" rel="noopener" style="font-size:12px;margin-left:6px">Strava ↗</a>`:""}</span></div>`).join("")+`</div>`
    :`<div class="empty">अभी कोई एक्टिविटी नहीं मिली। Strava पर RAJNANDGAON RUNNERS क्लब जॉइन करें और visibility "Everyone" रखें।</div>`)+
-
+   (Q.ready?`<button class="wgo" data-qfor="${esc(r.name)}" style="margin-top:8px">🙋 कोई एक्टिविटी छूटी या गलत है? <b>क्वेरी भेजें</b></button>`:"")+
    `<div class="note muted" style="margin-top:6px;font-size:12px">लॉग Strava क्लब फ़ीड से (Everyone visibility वाली एक्टिविटी) + मैनुअल/वॉक एंट्री। 18 दिसंबर तक: कुल km = क्लब लीडरबोर्ड या इस लॉग, जो भी ज़्यादा हो (हर हफ़्ते)। 19 दिसंबर से: रोज़ की सिर्फ़ एक (सबसे लंबी) एक्टिविटी, रात 11 से सुबह 4 वाली नहीं।</div>`}
 
 
@@ -875,6 +914,100 @@ function dtBuildRender(){const box=document.getElementById("dtBuild"),w=dtCurW()
     }).catch(()=>{b.disabled=false;msg.innerHTML='<span class="bad">सेव नहीं हुआ, फिर कोशिश करें।</span>'})});
   const go=()=>{if(DATA.updates.length){dtRender();const w=dtCurW();dtLoad(Math.max(DT_FIRST,w+1));if(w>=DT_FIRST)dtLoad(w)}else setTimeout(go,500)};go();
   setInterval(()=>{if(!document.getElementById("t-dream").classList.contains("hide"))dtRender()},60000);
+})();
+
+// ===== 🙋 QUERY + APPROVAL (MURLI 24 Dec): saved via the club Apps Script (dataType khardungla_query). Nothing changes until
+// MURLI approves with the PIN; scripts/apply_queries.py applies approved ones at the next update (data/queries-applied.json). =====
+const $q=id=>document.getElementById(id);
+const qYear=md=>(md<"07"?"2027-":"2026-")+md;                       // "MM-DD HH:MM" -> "YYYY-MM-DD HH:MM"
+const qReal=a=>a[4]?a[5]:a[1];                                        // real km, also for activities that don't count
+const qTeam=n=>(RUNNERS.find(r=>r.name===n)||{}).team;
+const Q_T={missing:"🔍 छूटी एक्टिविटी",fix:"✏️ सुधार",manual:"✍️ मैनुअल"};
+const qActs=n=>{const L=(ACTS&&ACTS[n])||[],ck=logKey(KCUT_LOG);return locked(n)?L.filter(a=>logKey(a[0])<=ck):L}; // held km stay hidden
+const qKm=x=>(+x).toFixed(2).replace(/\.?0+$/,"");
+const qWhat=q=>q.type==="fix"?`<s>${logDate(q.oldDate.slice(5))} · ${qKm(q.oldKm)} km</s> → <b>${logDate(q.date.slice(5))} · ${qKm(q.km)} km</b>`:`${q.kind==="Walk"?"🚶":"🏃"} <b>${logDate(q.date.slice(5))} · ${qKm(q.km)} km</b>`;
+const qStatus=q=>q.status==="pending"?'<span style="color:#b45309">⏳ मंज़ूरी बाकी</span>':q.status==="rejected"?'<span class="bad">❌ नामंज़ूर</span>':Q.done[q.id]?'<span class="ok">✅ अपडेट में जुड़ गया</span>':'<span class="ok">✅ मंज़ूर · अगले अपडेट में</span>';
+const qPost=b=>fetch(SHEET_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(b)}).then(r=>r.json());
+function qLoad(){return Promise.all([fetch(SHEET_URL+"?type=kh_query_public&ts="+Date.now()).then(r=>r.json()),fetch("data/queries-applied.json?ts="+Date.now()).then(r=>r.ok?r.json():{}).catch(()=>({}))]).then(([d,done])=>{
+  if(!d||d.status!=="ok"||!d.open)return;Q.list=d.queries;Q.done=done;const first=!Q.ready;Q.ready=true;$q("queryTab").classList.remove("hide");qListRender();
+  if(first){if(window._rs)renderRunner(window._rs);if(location.hash==="#query"&&!ADMIN)show("query")}}).catch(()=>{})}
+function qListRender(){const n=$q("qName").value,L=Q.list.filter(q=>!n||q.runner===n).sort((a,b)=>b.at-a.at).slice(0,n?30:15);
+  $q("qList").innerHTML=(n?`<div class="muted">${esc(n)}</div>`:"")+(L.length?L.map(q=>{const t=qTeam(q.runner);return `<div class="qi" style="--c:${t?t.color:"#999"}"><span class="qs">${qStatus(q)}</span>${n?"":`<b>${esc(q.runner)}</b><br>`}<span class="muted">${Q_T[q.type]||""}</span><br>${qWhat(q)}${q.comment?`<div class="qw">💬 एडमिन: ${esc(q.comment)}</div>`:""}</div>`}).join(""):'<div class="muted">अभी कोई क्वेरी नहीं।</div>')}
+function qForm(){const f=Q.type==="fix",m=Q.type==="manual",n=$q("qName").value;
+  document.querySelectorAll("#qType button").forEach(b=>{b.classList.toggle("on",b.dataset.q===Q.type);b.setAttribute("aria-pressed",b.dataset.q===Q.type)});
+  $q("qActL").classList.toggle("hide",!f);$q("qKindL").classList.toggle("hide",f);$q("qLinkT").textContent=f?"Strava लिंक (वैकल्पिक)":"Strava लिंक (ज़रूरी)";
+  $q("qDateL").textContent=f?"सही तारीख़":"तारीख़";$q("qKmL").textContent=f?"सही km":"km";
+  $q("qPhotoL").textContent=m?"ट्रेडमिल या घड़ी की फ़ोटो (Strava पर न लगी हो तो यहाँ लगाएँ)":"फ़ोटो (वैकल्पिक)";
+  $q("qHint").textContent=f?"एक्टिविटी चुनें, फिर नीचे सिर्फ़ वही बदलें जो गलत है।":m?"मैनुअल / ट्रेडमिल एंट्री पहले Strava पर डालें (फ़ोटो के साथ), फिर उसका लिंक यहाँ दें।":"पहले देख लें कि Strava पर visibility \"Everyone\" है। फिर एक्टिविटी का लिंक यहाँ दें।";
+  if(f){const L=n?qActs(n):[],old=$q("qAct").value;$q("qAct").innerHTML=`<option value="">${n?(L.length?"एक्टिविटी चुनें":"लॉग में कोई एक्टिविटी नहीं"):"पहले रनर चुनें"}</option>`+L.map((a,i)=>`<option value="${esc(a[0]+"|"+qReal(a)+"|"+a[3])}">${logDate(a[0])} · ${qKm(qReal(a))} km · ${/walk|hike/i.test(a[2])?"वॉक":"रन"}${a[4]?" (नहीं गिनी गई)":""}</option>`).join("");
+    if([...$q("qAct").options].some(o=>o.value===old))$q("qAct").value=old}}
+function qPrefill(){const v=$q("qAct").value.split("|");if(v.length<3)return;const d=qYear(v[0]);$q("qDate").value=d.slice(0,10);$q("qTime").value=d.slice(11,16);$q("qKm").value=v[1]}
+// Shrink the photo on the phone so it fits in the sheet (max 180,000 base64 characters).
+function qShrink(file){return createImageBitmap(file,{imageOrientation:"from-image"}).then(im=>{for(let side=1200;side>=300;side-=150){const k=Math.min(1,side/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));
+    const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);for(const ql of [.75,.6,.45]){const b=c.toDataURL("image/jpeg",ql).split(",")[1];if(b.length<=180000)return b}}throw 0})}
+const Q_ERR={bad:"नाम, तारीख़, km और मोबाइल फिर से जाँचें।",link:"यह Strava का लिंक नहीं है।",photo:"फ़ोटो सही नहीं है, दूसरी चुनें।",proof:"पहले एक्टिविटी Strava पर डालें, फिर उसका लिंक यहाँ दें।",limit:"इस रनर की 5 क्वेरी पहले से बाकी हैं। उनकी मंज़ूरी का इंतज़ार करें।"};
+async function qSubmit(){const b=$q("qSend"),msg=$q("qMsg"),bad=t=>{msg.innerHTML=`<span class="bad">${t}</span>`},v=id=>$q(id).value.trim();if(b.disabled)return;
+  const n=v("qName"),t=Q.type,mob=v("qMob").replace(/\D/g,""),km=Math.round(+v("qKm")*100)/100,date=v("qDate")+" "+v("qTime"),file=$q("qPhoto").files[0],link=(v("qLink").match(/https:\/\/\S+/)||[v("qLink")])[0];
+  if(!n)return bad("रनर चुनें।");
+  const o=v("qAct").split("|");if(t==="fix"&&o.length<3)return bad("वह एक्टिविटी चुनें जो गलत है।");
+  if(!v("qDate")||!v("qTime"))return bad("तारीख़ और शुरू होने का समय भरें।");
+  const ms=Date.parse(date.replace(" ","T")+":00+05:30");if(!(ms>=START.getTime()&&ms<=Math.min(Date.now(),END.getTime())))return bad("तारीख़ 7 दिसंबर 2026 से आज तक की होनी चाहिए।");
+  if(!(km>0&&km<=250))return bad("सही km भरें।");
+  if(t==="fix"&&date===qYear(o[0])&&km===+o[1])return bad("तारीख़, समय या km में से कुछ बदलें।");
+  if(link&&!/^https:\/\/([a-z0-9-]+\.)*strava\.(com|app\.link)\/\S+$/i.test(link))return bad(Q_ERR.link);
+  if(t!=="fix"){if(!link)return bad(Q_ERR.proof); // MURLI 24 Dec: everything goes on Strava first; a query only if it's still missing after an update
+    const last=DATA.updates[DATA.updates.length-1],id=(link.match(/\/activities\/(\d{6,})/)||[])[1];
+    if(last&&ms>Date.parse(last.at))return bad("यह एक्टिविटी आख़िरी अपडेट के बाद की है। अगले अपडेट (11 बजे / 9 बजे) में अपने-आप आ सकती है। तब भी न दिखे तो क्वेरी भेजें।");
+    if(id&&qActs(n).some(a=>a[3]===id))return bad("यह एक्टिविटी पहले से आपके लॉग में है (रनर टैब देखें)। कुछ गलत हो तो \"तारीख़ या km गलत\" चुनें।")}
+  if(mob.length!==10)return bad("10 अंक का मोबाइल नंबर भरें।");
+  b.disabled=true;msg.textContent="भेज रहे हैं…";
+  let photo="";if(file){try{photo=await qShrink(file)}catch(e){b.disabled=false;return bad(Q_ERR.photo)}}
+  const team=qTeam(n),el=Math.round(+v("qMin")*60)||0;
+  try{const r=await qPost({dataType:"khardungla_query",type:t,runner:n,team:team?team.id:"",mobile:mob,date,km,el,kind:t==="fix"?"":v("qKind"),act:t==="fix"?o[2]:"",oldDate:t==="fix"?qYear(o[0]):"",oldKm:t==="fix"?+o[1]:0,link,note:v("qNote"),photo});
+    if(r.status!=="success")bad(Q_ERR[r.why]||"क्वेरी सेव नहीं हुई, फिर कोशिश करें।");
+    else{localStorage.setItem("kh_qme",JSON.stringify({n,mob}));["qKm","qMin","qLink","qNote","qPhoto","qAct"].forEach(i=>$q(i).value="");msg.innerHTML='<span class="ok">✅ क्वेरी मिल गई। एडमिन की मंज़ूरी के बाद अगले अपडेट में जुड़ेगी। स्थिति नीचे दिखेगी।</span>';qLoad()}
+  }catch(e){bad("नहीं भेज पाए। इंटरनेट देखकर फिर कोशिश करें।")}
+  b.disabled=false}
+// What the approval will do, so MURLI sees rule problems before tapping.
+function qWarn(q){const w=[],d=q.date.slice(5,10),h=+q.date.slice(11,13),end=Date.parse(q.date.replace(" ","T")+":00+05:30")+q.el*1000,rule=q.date>="2026-12-19";
+  if(!qTeam(q.runner))w.push("यह नाम किसी टीम में नहीं है, मंज़ूरी पर भी नहीं जुड़ेगा");
+  if(rule&&(h<4||h>=23||end>Date.parse(q.date.slice(0,10)+"T23:00:00+05:30")))w.push("🌙 रात 11 से सुबह 4 के नियम में आती है, मंज़ूरी पर भी नहीं गिनी जाएगी");
+  const o=((ACTS&&ACTS[q.runner])||[]).filter(a=>a[0].slice(0,5)===d&&!(q.type==="fix"&&a[0]===q.oldDate.slice(5)&&qReal(a)===q.oldKm));
+  if(o.length)w.push(`उसी दिन लॉग में: ${o.map(a=>`${a[0].slice(6)} · ${qKm(qReal(a))} km`).join(", ")}${rule?" (दिन की सिर्फ़ सबसे लंबी गिनी जाएगी)":""}`);
+  if(q.el){const p=q.el/60/q.km;if(q.kind!=="Walk"&&p>15)w.push(`🐢 बहुत धीमी: ${p.toFixed(1)} मिनट/km`);if(p<3.5)w.push(`⚡ बहुत तेज़: ${p.toFixed(1)} मिनट/km`)}
+  if(q.sameMobile===0)w.push("📵 मोबाइल नंबर वज़न फ़ॉर्म वाले नंबर से अलग है");
+  return w.map(x=>`<div class="qw">${esc(x)}</div>`).join("")}
+function qAdmRender(){const A=Q.adm;if(!A)return;$q("qaLogin").classList.add("hide");$q("qaN").textContent=`(${A.pending.length} बाकी)`;
+  const card=(q,p)=>{const t=qTeam(q.runner),url=/^https:\/\/([a-z0-9-]+\.)*strava\.(com|app\.link)\//i.test(q.link)?q.link:/^\d+$/.test(q.act)?"https://www.strava.com/activities/"+q.act:"";
+    return `<div class="qi" style="--c:${t?t.color:"#999"}" data-qid="${esc(q.id)}">${p?"":`<span class="qs">${qStatus(q)}</span>`}<b style="font-size:17px">${esc(q.runner)}</b> <span class="muted">${t?t.emoji+" "+t.name:""} · ${Q_T[q.type]||""}</span><br>${qWhat(q)}${q.el?` · ${Math.round(q.el/60)} मिनट`:""}
+    ${q.note?`<div style="margin-top:4px">📝 ${esc(q.note)}</div>`:""}<div class="muted" style="margin-top:4px">📱 ${esc(q.mobile)} · भेजी: ${logDate(istLog(q.at))}${url?` · <a href="${esc(url)}" target="_blank" rel="noopener">Strava ↗</a>`:""}</div>
+    ${q.photo?`<button class="wgo" data-qa="photo" style="margin-top:6px">🖼️ फ़ोटो देखें</button><div class="qp"></div>`:""}${p?qWarn(q)+`<input class="qc" maxlength="200" placeholder="टिप्पणी (वैकल्पिक, सबको दिखेगी)" style="margin-top:8px"><div style="display:flex;gap:8px;margin-top:8px"><button class="btnx" data-qa="approved" style="background:#15803d;flex:1">✅ मंज़ूर</button><button class="btnx" data-qa="rejected" style="background:#b91c1c;flex:1">❌ नामंज़ूर</button></div>`
+      :(q.comment?`<div class="qw">💬 ${esc(q.comment)}</div>`:"")+(Q.done[q.id]?"":`<button class="wgo" data-qa="pending" style="margin-top:6px">↩️ फ़ैसला वापस लें</button>`)}</div>`};
+  $q("qaList").innerHTML=(A.pending.length?A.pending.map(q=>card(q,1)).join(""):'<div class="empty" style="margin-top:8px">कोई क्वेरी बाकी नहीं। 👍</div>')+(A.decided.length?`<h3 style="margin:18px 0 0">हाल के फ़ैसले</h3>`+A.decided.map(q=>card(q,0)).join(""):"")}
+const Q_AERR={pin:"PIN गलत है।",wait:"10 बार गलत PIN। 15 मिनट बाद कोशिश करें।",nopin:"Apps Script में KQ_PIN अभी सेट नहीं है (कम से कम 6 अक्षर)।"};
+function qAdm(x){$q("qaMsg").textContent="लोड हो रहा है…";return qPost(Object.assign({dataType:"khardungla_query_admin",pin:Q.pin},x)).then(r=>{
+  if(r.status!=="ok"){$q("qaMsg").innerHTML=`<span class="bad">${Q_AERR[r.why]||"नहीं हो पाया, फिर कोशिश करें।"}</span>`;if(r.why==="pin"){localStorage.removeItem("kh_qpin");$q("qaLogin").classList.remove("hide")}return null}
+  $q("qaMsg").textContent="";localStorage.setItem("kh_qpin",Q.pin);if(r.pending){Q.adm=r;qAdmRender()}return r}).catch(()=>{$q("qaMsg").innerHTML='<span class="bad">इंटरनेट देखकर फिर कोशिश करें। (Apps Script का नया version deploy हुआ है?)</span>';return null})}
+(function(){
+  $q("qName").innerHTML='<option value="">रनर चुनें</option>'+TEAMS.map(t=>`<optgroup label="${t.emoji} ${t.name}">`+t.runners.map(r=>`<option>${esc(r[0])}</option>`).join("")+"</optgroup>").join("");
+  const today=new Date(Date.now()+DT_IST).toISOString().slice(0,10);$q("qDate").min="2026-12-07";$q("qDate").max=today;
+  try{const me=JSON.parse(localStorage.getItem("kh_qme")||"{}");if(me.n)$q("qName").value=me.n;if(me.mob)$q("qMob").value=me.mob}catch(e){}
+  qForm();
+  $q("qName").addEventListener("change",()=>{qForm();qListRender()});
+  $q("qType").addEventListener("click",e=>{const b=e.target.closest("[data-q]");if(b){Q.type=b.dataset.q;$q("qMsg").textContent="";qForm()}});
+  $q("qAct").addEventListener("change",qPrefill);$q("qAct").addEventListener("focus",()=>{if($q("qAct").options.length<2)qForm()});
+  $q("qSend").addEventListener("click",qSubmit);
+  $q("runnerLog").addEventListener("click",e=>{const b=e.target.closest("[data-qfor]");if(b){$q("qName").value=b.dataset.qfor;qForm();qListRender();show("query");scrollTo(0,0)}});
+  const open=()=>{Q.pin=$q("qaPin").value.trim();if(Q.pin)qAdm({action:"list"})};
+  $q("qaGo").addEventListener("click",open);$q("qaPin").addEventListener("keydown",e=>{if(e.key==="Enter")open()});
+  $q("qaList").addEventListener("click",async e=>{const b=e.target.closest("[data-qa]");if(!b||b.disabled)return;const c=b.closest("[data-qid]"),id=c.dataset.qid,a=b.dataset.qa;
+    c.querySelectorAll("button").forEach(x=>x.disabled=true);
+    if(a==="photo"){const r=await qAdm({action:"photo",id});if(r&&/^[A-Za-z0-9+\/=]+$/.test(r.photo)){c.querySelector(".qp").innerHTML=`<img alt="क्वेरी की फ़ोटो" src="data:image/jpeg;base64,${r.photo}">`;b.remove()}}
+    else{const i=c.querySelector(".qc");if(await qAdm({action:"decide",id,decision:a,comment:i?i.value.trim():""}))qLoad()}
+    c.querySelectorAll("button").forEach(x=>x.disabled=false)});
+  if(ADMIN){show("admin");buildAdmin();buildWAdmin();Q.pin=localStorage.getItem("kh_qpin")||"";
+    const go=()=>ACTS===null?setTimeout(go,300):qAdm({action:"list"});if(Q.pin)go()}
+  qLoad();setInterval(qLoad,120000);
 })();
 
 // ⏱️ countdown to next update (11:00 & 21:00 IST)

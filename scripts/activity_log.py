@@ -27,7 +27,13 @@ def main(path=None):
     # activities MURLI ruled out (e.g. 18 Dec: Hardeep's 10 h 51 min recording)
     for i in load(os.path.join(ROOT, "data", "excluded-activities.json"), {}):
         feed.pop(i, None)
-    if path:
+    # date/km corrections from approved runner queries (apply_queries.py); kept apart because
+    # a later Strava read would overwrite the feed entry
+    fixes = load(os.path.join(ROOT, "data", "activity-corrections.json"), {})
+    for i, c in fixes.items():
+        if i in feed:
+            feed[i].update({k: c[k] for k in ("t", "km", "el") if k in c})
+    if path or fixes:
         save(FEED, feed)
     names, mapping = roster(), load(NAMES, {})
     out, unknown = {}, set()
@@ -41,7 +47,7 @@ def main(path=None):
         r = match(a["who"], names, mapping)
         if not r:
             unknown.add(a["who"]); continue
-        out.setdefault(r, []).append(entry(i, a["t"], a["km"], a["type"] or "Run", i))
+        out.setdefault(r, []).append(entry(i, a["t"], a["km"], a["type"] or "Run", i if i.isdigit() else ""))
     for k, x in load(EXTRA, {}).items():
         if k.startswith("act-") and k[4:] in feed:
             continue  # walk already listed from the feed
