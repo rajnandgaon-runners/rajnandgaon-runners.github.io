@@ -86,7 +86,7 @@ button:disabled{opacity:.5;cursor:wait}
 .dlt{border-top:5px solid var(--c);border-radius:12px;background:#fffdf9;padding:10px 12px;margin-top:12px}.dlt h3{margin:0 0 6px;display:flex;justify-content:space-between;color:var(--c);font-size:17px}.dlt h3 b{color:#222}
 .dlr{display:flex;justify-content:space-between;gap:6px;padding:5px 0;border-bottom:1px solid #f1ebe3;font-size:14px;align-items:center}.dlr .ch{flex:1;text-align:right;font-size:12px;color:#6b645c}.dlr .ch i{font-style:normal;background:#f7f2ec;border-radius:6px;padding:1px 6px;margin:1px 0 1px 4px;display:inline-block;white-space:nowrap}.dlr b{min-width:42px;text-align:right;color:var(--c)}
 .dli{font-size:12px;color:#9a928a;margin-top:6px}
-.qf{display:grid;grid-template-columns:1fr 1fr;gap:10px}.qf label{display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--mute);min-width:0}.qf .w2{grid-column:1/3}.qf .hide{display:none}.qf input,.qf select,.qf textarea{color:var(--ink);font-size:16px;min-width:0}
+.qf{display:grid;grid-template-columns:1fr 1fr;gap:10px}.qf label{display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--mute);min-width:0}.qf .w2{grid-column:1/3}.qf .hide{display:none}.qaL:not(.hide){display:grid;grid-template-columns:1fr auto;gap:8px}.qf input,.qf select,.qf textarea{color:var(--ink);font-size:16px;min-width:0}
 .qt{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.qt button{border:2px solid var(--line);background:#fff;border-radius:12px;padding:10px 6px;font:inherit;font-size:14px;font-weight:600;cursor:pointer;color:var(--ink)}.qt button.on{border-color:var(--acc);background:#fff7ed;color:#c2410c}
 .qi{border:1px solid var(--line);border-left:5px solid var(--c);border-radius:12px;padding:10px 12px;margin-top:10px;background:#fffdf9;overflow-wrap:anywhere}.qi .qs{float:right;font-size:13px;font-weight:700;margin-left:8px}.qi img{max-width:100%;border-radius:10px;margin-top:8px;display:block}
 .qw{background:#fff7ed;border-radius:8px;padding:5px 9px;font-size:13px;color:#9a3412;margin-top:6px}
@@ -236,7 +236,7 @@ button:disabled{opacity:.5;cursor:wait}
     </div>
   </section>
 
-  <!-- QUERY (MURLI 24 Dec): runners report missing / wrong / manual activities, MURLI approves in the admin tab -->
+  <!-- QUERY (MURLI 24 Dec): runners report missing / wrong / manual activities, MURLI approves with the PIN behind the 🔐 एडमिन button below -->
   <section id="t-query" class="hide">
     <div class="card">
       <h2>🙋 एक्टिविटी की क्वेरी भेजें</h2>
@@ -261,6 +261,13 @@ button:disabled{opacity:.5;cursor:wait}
       <div id="qMsg" class="note" style="margin-top:8px;font-size:14px" role="status"></div>
     </div>
     <div class="card"><h2>📬 भेजी गई क्वेरी</h2><div id="qList"></div></div>
+    <button class="wgo" id="qaOpen" style="display:block;margin:4px auto 14px;padding:9px 18px">🔐 एडमिन</button>
+    <div class="card hide" id="qaCard" style="border:2px solid #ea580c">
+      <h2>🙋 क्वेरी मंज़ूरी <span id="qaN"></span></h2>
+      <div id="qaLogin" class="qaL"><input type="password" id="qaPin" autocomplete="current-password" placeholder="एडमिन PIN"><button class="btnx" id="qaGo">खोलें</button></div>
+      <div id="qaMsg" class="note" style="font-size:14px" role="status"></div>
+      <div id="qaList"></div>
+    </div>
   </section>
 
   <section id="t-rules" class="hide">
@@ -280,12 +287,6 @@ button:disabled{opacity:.5;cursor:wait}
 
   <!-- ADMIN -->
   <section id="t-admin" class="hide">
-    <div class="card" style="border:2px solid #ea580c">
-      <h2>🙋 क्वेरी मंज़ूरी <span id="qaN"></span></h2>
-      <div id="qaLogin" style="display:grid;grid-template-columns:1fr auto;gap:8px"><input type="password" id="qaPin" autocomplete="current-password" placeholder="एडमिन PIN"><button class="btnx" id="qaGo">खोलें</button></div>
-      <div id="qaMsg" class="note" style="font-size:14px" role="status"></div>
-      <div id="qaList"></div>
-    </div>
     <div class="card">
       <h2>🔧 km अपडेट करें</h2>
       <p class="muted">हर रनर का 7 दिसंबर से अब तक का <b>कुल</b> km डालें (Strava, Run + Walk)। फिर "फ़ाइल बनाएँ" दबाएँ और नई <code>khardungla-data.json</code> साइट पर अपलोड करें।</p>
@@ -1005,8 +1006,11 @@ function qAdm(x){$q("qaMsg").textContent="लोड हो रहा है…";
     if(a==="photo"){const r=await qAdm({action:"photo",id});if(r&&/^[A-Za-z0-9+\/=]+$/.test(r.photo)){c.querySelector(".qp").innerHTML=`<img alt="क्वेरी की फ़ोटो" src="data:image/jpeg;base64,${r.photo}">`;b.remove()}}
     else{const i=c.querySelector(".qc");if(await qAdm({action:"decide",id,decision:a,comment:i?i.value.trim():""}))qLoad()}
     c.querySelectorAll("button").forEach(x=>x.disabled=false)});
-  if(ADMIN){show("admin");buildAdmin();buildWAdmin();Q.pin=localStorage.getItem("kh_qpin")||"";
-    const go=()=>ACTS===null?setTimeout(go,300):qAdm({action:"list"});if(Q.pin)go()}
+  // Opens the approval card without ?admin, which would also show held km. A phone that has used the right PIN goes straight in.
+  const openAdm=()=>{$q("qaCard").classList.remove("hide");$q("qaOpen").classList.add("hide");$q("qaCard").scrollIntoView({behavior:"smooth"});
+    Q.pin=localStorage.getItem("kh_qpin")||"";const go=()=>ACTS===null?setTimeout(go,300):qAdm({action:"list"});if(Q.pin)go();else $q("qaPin").focus({preventScroll:true})};
+  $q("qaOpen").addEventListener("click",openAdm);
+  if(ADMIN){show("query");openAdm()}
   qLoad();setInterval(qLoad,120000);
 })();
 
