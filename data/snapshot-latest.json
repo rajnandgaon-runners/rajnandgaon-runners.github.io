@@ -129,6 +129,14 @@
    "type": "Walk",
    "date": "12-23 18:09",
    "el": 5493
+  },
+  {
+   "who": "Ankit Sharma",
+   "km": 3.0,
+   "key": "manual-ankit-21445813467",
+   "type": "Run",
+   "date": "12-23 20:00",
+   "el": 1800
   }
  ]
 }
