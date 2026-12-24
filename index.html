@@ -665,27 +665,15 @@ body{font-family:'Nunito',sans-serif;background:#f4f4f4;max-width:480px;margin:0
       <div class="fld"><label>Notes (optional)</label><input type="text" id="u-note" placeholder="e.g. Slim fit preferred"></div>
     </div>
     <button class="btn" style="background:linear-gradient(135deg,#1A237E,#283593);color:#FFD600;" onclick="subUni()">✅ Submit Size</button>
-    <button class="btn btn-gray" onclick="showUniList()" style="margin-top:6px;">👀 View All Submitted Sizes</button>
   </div>
   <div id="uni-done" style="display:none;padding:12px;">
     <div class="sbox" style="background:linear-gradient(135deg,#1A237E,#283593);">
       <div class="em">🎽</div><h2>Size Submitted!</h2>
       <p id="uni-stxt"></p>
       <button class="btn" style="background:rgba(255,255,255,.2);color:#fff;margin-bottom:8px;" onclick="uniReset()">Submit Another</button>
-      <button class="btn" style="background:#FFD600;color:#1A1A2E;" onclick="showUniList()">👀 View All Submitted Sizes</button>
     </div>
   </div>
   <!-- PUBLIC SIZE LIST -->
-  <div id="uni-list-wrap" style="display:none;padding:0 12px 20px;">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-      <div style="font-family:'Fredoka One',cursive;font-size:1rem;color:#1A1A2E;">👕 All Submitted Sizes</div>
-      <button onclick="document.getElementById('uni-list-wrap').style.display='none';document.getElementById('uni-done').style.display='block';" style="background:#eee;border:none;border-radius:8px;padding:5px 10px;cursor:pointer;font-size:.75rem;font-weight:800;">← Back</button>
-    </div>
-    <div id="uni-search-bar" style="margin-bottom:10px;">
-      <input type="text" id="uni-search" placeholder="Search your name..." oninput="filterUniList(this.value)" style="width:100%;border:2px solid #eee;border-radius:9px;padding:9px 11px;font-family:'Nunito',sans-serif;font-size:.87rem;outline:none;">
-    </div>
-    <div id="uni-public-list"><div style="text-align:center;padding:20px;color:#aaa;">Loading...</div></div>
-  </div>
   <div class="pad"></div>
 </div>
 
@@ -726,6 +714,7 @@ body{font-family:'Nunito',sans-serif;background:#f4f4f4;max-width:480px;margin:0
     </div>
     <!-- Uniform -->
     <div id="at-uniform" class="atsec">
+      <div style="background:#fff;border-radius:12px;padding:12px;margin-bottom:9px;font-size:.8rem;font-weight:700;">🔒 The full uniform list is private. Open the club Google Sheet, tab "Uniform Sizes". Only entries made on this phone show below.</div>
       <div id="size-summary"></div>
       <div class="rlist" id="a-list"></div>
       <button class="btn btn-dark" onclick="expUniCSV()">📥 Export Uniform CSV</button>
@@ -1116,37 +1105,6 @@ function subChallenge(){
 function backCh(){document.getElementById('ch-success').style.display='none';document.getElementById('ch-reg').style.display='block';document.querySelectorAll('.chtab')[0].click();}
 
 // STRAVA LINK PARSE - extract KM from Strava URL
-var uniListCache=[];
-
-function showUniList(){
-  document.getElementById('uni-done').style.display='none';
-  document.getElementById('uni-list-wrap').style.display='block';
-  document.getElementById('uni-public-list').innerHTML='<div style="text-align:center;padding:16px;color:#aaa;">Loading...</div>';
-  getSheet({},function(res){
-    uniListCache=(res.status==='success'&&res.data)?res.data:gd(UK);
-    renderUniList(uniListCache);
-  });
-}
-
-function renderUniList(data){
-  var el=document.getElementById('uni-public-list');
-  if(!data||!data.length){el.innerHTML='<div style="text-align:center;padding:16px;color:#aaa;">No submissions yet</div>';return;}
-  var html='<div style="font-size:.72rem;color:#888;font-weight:700;margin-bottom:8px;">'+data.length+' members submitted</div>';
-  data.forEach(function(r,i){
-    html+='<div style="background:#fff;border-radius:10px;padding:10px 12px;margin-bottom:7px;box-shadow:0 1px 6px rgba(0,0,0,.06);display:flex;justify-content:space-between;align-items:center;">'+
-      '<div><div style="font-weight:900;font-size:.87rem;">'+r.name+'</div><div style="font-size:.7rem;color:#888;margin-top:2px;">'+r.time+'</div></div>'+
-      '<div style="text-align:right;"><div style="font-size:.72rem;font-weight:800;">👕 <span style="background:#E8192C;color:#fff;border-radius:5px;padding:2px 7px;">'+r.tshirt+'</span></div>'+
-      '<div style="font-size:.72rem;font-weight:800;margin-top:3px;">🧥 <span style="background:#1565C0;color:#fff;border-radius:5px;padding:2px 7px;">'+r.jacket+'</span></div></div>'+
-      '</div>';
-  });
-  el.innerHTML=html;
-}
-
-function filterUniList(q){
-  if(!q)renderUniList(uniListCache);
-  else renderUniList(uniListCache.filter(function(r){return r.name.toLowerCase().includes(q.toLowerCase());}));
-}
-
 function showAllRuns(){
   var wrap=document.getElementById('all-runs-wrap');
   wrap.style.display='block';
@@ -1682,7 +1640,7 @@ function loadAdminOverview(){
         '<div class="scard"><div class="sn">'+logs.length+'</div><div class="sl">Total Logs</div></div>'+
         '<div class="scard"><div class="sn">'+runners+'</div><div class="sl">Active Runners</div></div>'+
         '<div class="scard"><div class="sn">'+Math.round(totalKm)+'</div><div class="sl">Total KM</div></div>'+
-        '<div class="scard"><div class="sn">'+un.length+'</div><div class="sl">Uniform</div></div>';
+        '<div class="scard"><div class="sn">'+un.length+'</div><div class="sl">Uniform (this phone)</div></div>';
     });
   });
 }
@@ -1716,13 +1674,13 @@ function loadAdminUniform(){
   // Then fetch from Sheet
   getSheet({},function(res){
     var un=(res.status==='success'&&res.data&&res.data.length)?res.data:localUn;
-    var szs=['S','M','L','XL','XXL','3XL','4XL'];
-    var szC={},jkC={};
-    un.forEach(function(r){szC[r.tshirt]=(szC[r.tshirt]||0)+1;jkC[r.jacket]=(jkC[r.jacket]||0)+1;});
     renderUniAdmin(un);
   });
 }
 function renderUniAdmin(un){
+    var szs=['S','M','L','XL','XXL','3XL','4XL'];
+    var szC={},jkC={};
+    un.forEach(function(r){szC[r.tshirt]=(szC[r.tshirt]||0)+1;jkC[r.jacket]=(jkC[r.jacket]||0)+1;});
     document.getElementById('size-summary').innerHTML=
       '<div style="background:#fff;border-radius:12px;padding:12px;margin-bottom:9px;box-shadow:0 2px 7px rgba(0,0,0,.06);">'+
       '<div style="font-family:Fredoka One,cursive;font-size:.88rem;margin-bottom:8px;color:#E8192C;">T-Shirt Summary</div>'+
