@@ -6,7 +6,7 @@ activity_log.py runs this by itself, so every 11 AM / 9 PM km update refreshes b
 
 January 2019 = 1000. Monthly points to Nov 2026 and days to 13 Dec 2026 are fixed (data/index-history.json).
 From 14 Dec 2026 the days come from khardungla-activities.json, always recalculated (late uploads):
-- Every run and walk counts. The challenge rules (one activity a day, nothing 11 PM-4 AM) are for the
+- Every run counts; walks count from 1 Dec 2026 (MURLI, 25 Dec), not in the older history. The challenge rules (one activity a day, nothing 11 PM-4 AM) are for the
   Khardungla challenge only, not for the index (MURLI, 25 Dec).
 - Triple R Index: 7-day average km, no runner above 5%. Chain-linked: day / previous day for the same runners, so somebody
   new changes nothing; they count from 30 days after their first activity.
