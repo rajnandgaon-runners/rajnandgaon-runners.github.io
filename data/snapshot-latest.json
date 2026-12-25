@@ -1,20 +1,20 @@
 {
- "at": "2026-12-25T11:15+05:30",
+ "at": "2026-12-25T21:10+05:30",
  "this_week": {
+  "Pankaj Shrirange": 122,
   "Manoj Kumar Sharma": 79.7,
   "Sonal Raicha": 79.5,
   "Manjusha Agrawal Chopda": 76.3,
   "Umesh Kakirwar": 72.4,
   "Mamta Raicha": 71.7,
-  "Pankaj Shrirange": 71.6,
   "Navin Tiwari": 51.5,
   "Atul Raicha": 51.1,
+  "Nimish Thakker": 50.2,
   "Chandrabhushan Gaydhane": 50,
   "Arpit Jain": 42.1,
   "Jitesh Jain": 40.1,
   "Divesh Raicha": 40,
   "Neeraj Hariharno": 39.1,
-  "Nimish Thakker": 38.2,
   "Vinay Sahu": 38.1,
   "Jitendra Sharma": 36.8,
   "Suraj Gupta 🇮🇳": 36.7,
@@ -23,14 +23,14 @@
   "Rajesh Sahu 🏃 🚴 🇮🇳": 35.2,
   "Akash Jain": 34.6,
   "RAVI GOLCHHA": 33,
+  "Nilesh Jain": 32.8,
   "Jitendra Ganshani": 32.3,
   "gaurav parakh": 32.1,
   "Nikunj Singhal": 29.6,
   "Vinita Tiwari": 29.4,
-  "Nilesh Jain": 27.7,
+  "Hardeep Kaur🇮🇳": 27.7,
   "Lokesh Agrawal": 27,
   "Naveen Jain": 26.8,
-  "Hardeep Kaur🇮🇳": 25.7,
   "Vinay Jain": 25,
   "Dr. Gaurav Sakhare": 25,
   "Murli Khandelwal": 24.8,
@@ -48,6 +48,7 @@
   "Vikas Yadav": 18.1,
   "Sonal Agrawal": 17,
   "Sandhya Rajesh Sahu": 16.5,
+  "Krupa Thakker": 16.3,
   "ANSHU SHARMA": 16.3,
   "Ramandeep Singh Bhatia": 16.2,
   "Shailendra awchat": 16,
@@ -55,7 +56,7 @@
   "versha sharma": 15.4,
   "Vineet Raicha": 15.2,
   "🇮🇳Gagan Deep Singh🇮🇳": 13.6,
-  "Krupa Thakker": 12.2,
+  "Danish Ali": 11.3,
   "Greaty Singh 🇮🇳": 9.6,
   "devesh khandelwal": 9.6,
   "Alok Khandelwal": 8,
@@ -72,12 +73,28 @@
  },
  "extra": [
   {
-   "who": "Ram Thakkar",
-   "km": 4.03,
-   "key": "act-21460310546",
+   "who": "Vinod Pawar",
+   "km": 5.03,
+   "key": "act-21464537134",
    "type": "Walk",
-   "date": "12-25 08:45",
-   "el": 3729
+   "date": "12-25 19:35",
+   "el": 3218
+  },
+  {
+   "who": "Prabhjot",
+   "km": 5.0,
+   "key": "act-21461910880",
+   "type": "Walk",
+   "date": "12-25 14:40",
+   "el": 3943
+  },
+  {
+   "who": "Alok Khandelwal",
+   "km": 6.0,
+   "key": "act-21463959140",
+   "type": "Walk",
+   "date": "12-25 17:48",
+   "el": 5156
   }
  ]
 }
