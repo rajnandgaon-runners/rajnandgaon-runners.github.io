@@ -101,6 +101,9 @@ button:disabled{opacity:.5;cursor:wait}
   </div>
 
   <button id="dtFlash" class="dtFlash hide" onclick="show('dream');document.getElementById('t-dream').scrollIntoView({behavior:'smooth'})"></button>
+  <div id="rrKh"></div>
+  <script src="/triple-r.js?v=2"></script>
+  <script>RR.load().then(d=>RR.mini(document.getElementById("rrKh"),d,k=>{location.href="/triple-r.html?from=kh#"+k})).catch(()=>{})</script>
   <div class="pendW" id="pendTop"></div>
   <div class="tabs">
     <button class="tab on" data-t="live">📍 लाइव स्थिति</button>

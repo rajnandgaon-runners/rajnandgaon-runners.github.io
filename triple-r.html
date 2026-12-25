@@ -43,7 +43,7 @@ td:first-child,th:first-child{text-align:left}td.v{font-weight:800}td.c{font-wei
 </head>
 <body>
 <div class="wrap">
-  <a class="home" href="/">‹ Rajnandgaon Runners</a>
+  <a class="home" id="back" href="/">‹ Rajnandgaon Runners</a>
   <div class="kicker">RAJNANDGAON RUNNERS RUNNING INDEX</div>
   <h1>क्लब का रनिंग इंडेक्स</h1>
   <p class="sub">जनवरी 2019 = 1,000 अंक <span id="upd"></span></p>
@@ -71,11 +71,12 @@ td:first-child,th:first-child{text-align:left}td.v{font-weight:800}td.c{font-wei
     </div>
   </div>
 </div>
-<script src="/triple-r.js"></script>
+<script src="/triple-r.js?v=2"></script>
 <script>
 (function(){
 const $=id=>document.getElementById(id),R=RR,RANGES=[['1d','1 दिन'],['1w','1 हफ़्ता'],['1m','1 महीना'],['3m','3 महीने'],['6m','6 महीने'],['1y','1 साल'],['2y','2 साल'],['5y','5 साल'],['all','सभी']];
 const WD=['रवि','सोम','मंगल','बुध','गुरु','शुक्र','शनि'];
+if(new URLSearchParams(location.search).get('from')==='kh'){$('back').href='/khardungla.html';$('back').textContent='‹ खारदुंगला चैलेंज'}
 let D,key=location.hash==='#growth'?'growth':'rrr',range='all',tab='d',full=false;
 const chg=(c,p)=>`<span class="${R.cls(c)}">${R.sign(c)}${R.n1(Math.abs(c))}${p||''}</span>`;
 const tch=(c,p)=>chg(c,p).replace(/([▲▼] )[+−]/,'$1');
@@ -127,7 +128,7 @@ function table(){
   $('tbl').innerHTML=`<table><thead><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.slice(0,lim).join('')}</tbody></table>${rows.length>lim?`<button type="button" class="all" id="all">सभी ${rows.length} देखें</button>`:''}<p class="note" style="margin:10px 0 0">${foot}</p>`;
   if($('all'))$('all').onclick=()=>{full=true;table()};
 }
-function show(){R.cards($('cards'),D,k=>{key=k;history.replaceState(null,'','#'+k);show()},key);$('detail').hidden=false;draw();table()}
+function show(){R.cards($('cards'),D,k=>{key=k;history.replaceState(null,'',location.search+'#'+k);show()},key);$('detail').hidden=false;draw();table()}
 $('both').onchange=draw;
 let w=0;addEventListener('resize',()=>{if(D&&innerWidth!==w){w=innerWidth;draw()}});
 addEventListener('hashchange',()=>{const k=location.hash.slice(1);if(D&&R.KEYS[k]){key=k;show()}});
