@@ -62,6 +62,11 @@ def main(path=None):
         v.sort(key=lambda e: e[0], reverse=True)
     save(OUT, {"runners": out})
     print(f"{sum(len(v) for v in out.values())} activities for {len(out)} runners; unmapped: {', '.join(sorted(unknown)) or '-'}")
+    try:  # Triple R Index + Growth Index (triple-r.html, home page) follow the log
+        import index_update
+        index_update.build()
+    except Exception as e:
+        print("WARNING: khardungla-index.json was not updated:", repr(e))
 
 
 if __name__ == "__main__":

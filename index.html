@@ -293,6 +293,10 @@ body{font-family:'Nunito',sans-serif;background:#f4f4f4;max-width:480px;margin:0
       <div class="mini" style="border-top:3px solid #E8192C;"><div style="font-size:1.2rem;">🏃</div><div style="font-size:.6rem;color:#aaa;font-weight:700;margin-top:4px;">DAILY RUN</div><div style="font-weight:900;font-size:.82rem;margin-top:2px;">6:00 AM Daily</div></div>
       <div class="mini" style="border-top:3px solid #1565C0;"><div style="font-size:1.2rem;">📍</div><div style="font-size:.6rem;color:#aaa;font-weight:700;margin-top:4px;">LOCATION</div><div style="font-weight:900;font-size:.82rem;margin-top:2px;">Rajnandgaon, CG</div></div>
     </div>
+    <div class="stitle">📈 <em>Club Running Index</em></div>
+    <div id="rrHome"></div>
+    <script src="/triple-r.js"></script>
+    <script>RR.load().then(function(d){RR.cards(document.getElementById('rrHome'),d,function(k){location.href='/triple-r.html#'+k;});}).catch(function(){document.getElementById('rrHome').innerHTML='<a class="rr-err" href="/triple-r.html">Triple R Index देखें</a>';});</script>
     <div class="stitle">🗓️ <em>Quick Access</em></div>
     <div class="ev-card" style="border-left-color:#ea580c;background:linear-gradient(135deg,#fff,#FFF1E6);">
       <div class="ev-tag" style="color:#c2410c;">Live · 7 Dec 2026 – 7 Mar 2027</div>

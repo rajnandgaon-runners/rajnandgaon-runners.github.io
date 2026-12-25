@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Triple R Index · Rajnandgaon Runners</title>
+<meta property="og:title" content="📈 Triple R Index · Rajnandgaon Runners">
+<meta property="og:description" content="क्लब की दौड़ का इंडेक्स। जनवरी 2019 = 1,000 अंक। रोज़ अपडेट।">
+<meta property="og:url" content="https://rajnandgaon-runners.github.io/triple-r.html">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Hind:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f0ea;color:#1a1a1a;font-family:Poppins,Hind,system-ui,sans-serif;font-size:15px;line-height:1.45}
+.wrap{max-width:900px;margin:0 auto;padding:16px 14px 50px}
+.home{display:inline-block;color:#1a1a1a;text-decoration:none;font-weight:600;font-size:14px;padding:6px 0}
+.kicker{color:#c2410c;font-weight:700;letter-spacing:.12em;font-size:12px;margin-top:6px}
+h1{font-size:clamp(27px,7vw,42px);margin:2px 0;line-height:1.15;font-weight:800}
+.sub{color:#665f57;margin:0 0 14px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:0 12px}
+.card{background:#fff;border:1px solid #ece4d9;border-radius:16px;padding:14px;margin-bottom:14px}
+.card h2{margin:0;font-size:18px}
+.chg{font-weight:700;margin:2px 0 8px;font-size:14.5px}.chg small{font-weight:500;color:#665f57;font-size:12.5px}
+.rng{display:grid;grid-template-columns:repeat(9,1fr);gap:4px;margin:0 0 8px}
+.rng button,.tabs button{border:1px solid #ece4d9;background:#fff;border-radius:10px;padding:9px 2px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;color:#1a1a1a;min-height:40px}
+@media(max-width:560px){.rng{grid-template-columns:repeat(5,1fr)}}
+.rng button.on,.tabs button.on{background:#1a1a1a;color:#fff;border-color:#1a1a1a}
+button:focus-visible{outline:3px solid #ea580c;outline-offset:1px}
+.both{display:flex;align-items:center;gap:8px;font-size:14px;margin:6px 0 0;min-height:32px;cursor:pointer}.both input{width:18px;height:18px}
+.leg{display:flex;gap:18px;font-size:13px;font-weight:600;margin-top:4px}.leg i{display:inline-block;width:22px;height:4px;border-radius:2px;margin-right:6px;vertical-align:middle}
+#plot{position:relative;touch-action:pan-y}#plot svg{display:block;width:100%}
+.tip{position:absolute;top:0;pointer-events:none;background:#1a1a1a;color:#fff;border-radius:9px;padding:6px 10px;font-size:12.5px;line-height:1.4;white-space:nowrap;display:none}.tip b{font-size:14px}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th{font-size:12px;color:#665f57;font-weight:600;text-align:right;padding:7px 6px;vertical-align:bottom;line-height:1.3}
+td{font-size:14px;text-align:right;padding:8px 6px;border-top:1px solid #f1ebe3;white-space:nowrap}
+td:first-child,th:first-child{text-align:left}td.v{font-weight:800}td.c{font-weight:700}td small{color:#665f57;font-weight:400}
+@media(max-width:480px){td{font-size:12.5px;padding:8px 3px}th{font-size:11.5px;padding:7px 3px}}
+.all{display:block;width:100%;margin-top:10px;border:1px solid #ece4d9;background:#faf6f0;border-radius:10px;padding:11px;font:inherit;font-weight:600;cursor:pointer;color:#1a1a1a}
+.note{font-size:13.5px;color:#4f4942}.note p{margin:0 0 8px}.note p:last-child{margin:0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="home" href="/">‹ Rajnandgaon Runners</a>
+  <div class="kicker">RAJNANDGAON RUNNERS RUNNING INDEX</div>
+  <h1>क्लब का रनिंग इंडेक्स</h1>
+  <p class="sub">जनवरी 2019 = 1,000 अंक <span id="upd"></span></p>
+  <div class="two" id="cards"></div>
+  <div id="detail" hidden>
+    <div class="card">
+      <h2 id="gT"></h2>
+      <div class="chg" id="gC"></div>
+      <div class="rng" id="rng" role="group" aria-label="ग्राफ़ की अवधि"></div>
+      <div id="plot"></div>
+      <div class="leg" id="leg"></div>
+      <label class="both"><input type="checkbox" id="both"> दोनों इंडेक्स साथ देखें</label>
+    </div>
+    <div class="card">
+      <h2 id="tT"></h2>
+      <div class="tabs" id="tabs" role="group" aria-label="डेटा"></div>
+      <div class="tw" id="tbl"></div>
+    </div>
+    <div class="card note">
+      <h2 style="margin-bottom:8px;color:#1a1a1a">हिसाब कैसे होता है</h2>
+      <p><b>Triple R Index:</b> पिछले 7 दिन में रनर रोज़ औसतन कितने km दौड़े, इसकी जनवरी 2019 से तुलना। हर रनर की दिन की सबसे लंबी एक गतिविधि गिनी जाती है, रात 11 से सुबह 4 बजे वाली नहीं। कोई एक रनर 5% से ज़्यादा असर नहीं डाल सकता (शुरुआती सालों में रनर कम थे, इसलिए सीमा थोड़ी ज़्यादा रखी गई)। नया रनर करीब एक महीने बाद गिना जाता है, इसलिए सिर्फ़ जुड़ने से इंडेक्स नहीं बढ़ता।</p>
+      <p><b>Growth Index:</b> पिछले 7 दिन में पूरे क्लब की सभी दौड़ों का रोज़ औसत km, जनवरी 2019 के मुकाबले। इसमें नए रनर भी शामिल हैं, वॉक नहीं।</p>
+      <p><b>डेटा:</b> नवंबर 2026 तक महीने का एक अंक, 1 दिसंबर 2026 से रोज़ का। इसलिए 1 महीने, 1 साल और 5 साल का बदलाव फ़िलहाल उस महीने के औसत से नापा गया है। Triple R में 14 दिसंबर 2026 से वॉक भी गिनी जाती है।</p>
+      <p>सिर्फ़ मौजूदा रनर गिने गए हैं। जो सदस्य क्लब छोड़ चुके हैं उनके km नहीं हैं, इसलिए पुराने सालों के km असल से कम हो सकते हैं। देर से आई गतिविधियों से पिछले दिनों के अंक थोड़े बदल सकते हैं।</p>
+    </div>
+  </div>
+</div>
+<script src="/triple-r.js"></script>
+<script>
+(function(){
+const $=id=>document.getElementById(id),R=RR,RANGES=[['1d','1 दिन'],['1w','1 हफ़्ता'],['1m','1 महीना'],['3m','3 महीने'],['6m','6 महीने'],['1y','1 साल'],['2y','2 साल'],['5y','5 साल'],['all','सभी']];
+const WD=['रवि','सोम','मंगल','बुध','गुरु','शुक्र','शनि'];
+let D,key=location.hash==='#growth'?'growth':'rrr',range='all',tab='d',full=false;
+const chg=(c,p)=>`<span class="${R.cls(c)}">${R.sign(c)}${R.n1(Math.abs(c))}${p||''}</span>`;
+const tch=(c,p)=>chg(c,p).replace(/([▲▼] )[+−]/,'$1');
+function buttons(box,list,cur,fn){box.innerHTML='';list.forEach(([id,l])=>{const b=document.createElement('button');b.type='button';b.textContent=l;b.className=id===cur?'on':'';b.setAttribute('aria-pressed',id===cur);b.onclick=()=>fn(id);box.appendChild(b)})}
+function step(span,n){const raw=span/n,p=Math.pow(10,Math.floor(Math.log10(raw)));return [1,2,2.5,5,10].map(x=>x*p).find(x=>x>=raw)}
+function draw(){
+  const K=R.KEYS[key],c=R.change(D,key,range),lab=RANGES.find(x=>x[0]===range)[1];
+  $('gT').textContent=K.name+' का ग्राफ़';
+  $('gC').innerHTML=`${lab==='सभी'?'जनवरी 2019 से':lab.replace('हफ़्ता','हफ़्ते').replace('महीना','महीने')+' में'}: ${chg(c.pts)} अंक (${chg(c.pct,'%')}) <small>${range==='all'?'':(c.from.month?R.my(c.from.d):R.dm(c.from.d))+' से'}</small>`;
+  buttons($('rng'),RANGES,range,id=>{range=id;draw()});
+  const start=D.pts.indexOf(c.from),P=D.pts.slice(start),keys=$('both').checked?['rrr','growth']:[key];
+  const W=Math.max(300,$('plot').clientWidth),H=W<560?250:340,l=50,r=14,t=16,b=28;
+  const vs=P.flatMap(p=>keys.map(k=>p[k]));let lo=Math.min(...vs),hi=Math.max(...vs),st=step((hi-lo)||hi*.1,4);
+  lo=Math.max(0,Math.floor((lo-(hi-lo)*.05)/st)*st);hi=Math.ceil((hi+(hi-lo)*.03)/st)*st;
+  const t0=P[0].t,t1=P[P.length-1].t,x=v=>l+(W-l-r)*(v-t0)/((t1-t0)||1),y=v=>t+(H-t-b)*(hi-v)/(hi-lo);
+  let g='';for(let q=lo;q<=hi+1e-6;q+=st)g+=`<line x1="${l}" x2="${W-r}" y1="${y(q)}" y2="${y(q)}" stroke="#eee6db"/><text x="${l-7}" y="${y(q)+4}" text-anchor="end" font-size="12" fill="#665f57">${R.n0(q)}</text>`;
+  if(lo<1000&&hi>1000)g+=`<line x1="${l}" x2="${W-r}" y1="${y(1000)}" y2="${y(1000)}" stroke="#8a8279" stroke-dasharray="5 5"/>`;
+  const days=(t1-t0)/R.DAY,want=W<560?4:7,ticks=[];
+  if(days>1100){for(let Y=2019;Y<=+D.last.d.slice(0,4);Y++)ticks.push([R.t(Y+'-01-01'),''+Y])}
+  else if(days>70){let d=new Date(t0);d.setUTCDate(1);for(;;){d.setUTCMonth(d.getUTCMonth()+1);if(+d>t1)break;const s=R.iso(+d);ticks.push([+d,days>400?R.my(s):R.MON[d.getUTCMonth()]])}}
+  else for(let v=t1;v>=t0;v-=R.DAY)ticks.unshift([v,R.dm(R.iso(v))]);
+  const k0=Math.ceil(ticks.length/want),shown=ticks.filter((_,i)=>(ticks.length-1-i)%k0===0);
+  shown.forEach(([v,s])=>{if(v<t0||v>t1)return;const X=x(v);g+=`<text x="${X}" y="${H-8}" text-anchor="${X>W-r-22?'end':X<l+18?'start':'middle'}" font-size="12" fill="#665f57">${s}</text>`});
+  keys.forEach(k=>{const C=R.KEYS[k].color,pts=P.map(p=>x(p.t).toFixed(1)+','+y(p[k]).toFixed(1)).join(' ');
+    if(keys.length===1)g+=`<polygon points="${l},${H-b} ${pts} ${x(t1)},${H-b}" fill="${C}" opacity=".09"/>`;
+    g+=`<polyline points="${pts}" fill="none" stroke="${C}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>`;
+    if(P.length<=32)P.forEach(p=>g+=`<circle cx="${x(p.t)}" cy="${y(p[k])}" r="3.4" fill="${C}" stroke="#fff" stroke-width="1.5"/>`);
+    g+=`<circle cx="${x(t1)}" cy="${y(D.last[k])}" r="5" fill="${C}" stroke="#fff" stroke-width="2"/>`});
+  $('plot').innerHTML=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${K.name}, ${lab}: ${R.n0(c.from[key])} से ${R.n0(D.last[key])}" font-family="Poppins,Hind,sans-serif">${g}<g id="cur"></g></svg><div class="tip" id="tip"></div>`;
+  $('leg').innerHTML=keys.length>1?keys.map(k=>`<span><i style="background:${R.KEYS[k].color}"></i>${R.KEYS[k].name}</span>`).join(''):'';
+  const move=e=>{const X=e.clientX-$('plot').getBoundingClientRect().left;let p=P[0];P.forEach(q=>{if(Math.abs(x(q.t)-X)<Math.abs(x(p.t)-X))p=q});
+    $('cur').innerHTML=`<line x1="${x(p.t)}" x2="${x(p.t)}" y1="${t}" y2="${H-b}" stroke="#1a1a1a" opacity=".45"/>`+keys.map(k=>`<circle cx="${x(p.t)}" cy="${y(p[k])}" r="5.5" fill="${R.KEYS[k].color}" stroke="#fff" stroke-width="2"/>`).join('');
+    const T=$('tip');T.innerHTML=(p.month?R.my(p.d)+' (महीना)':R.dm(p.d)+' '+p.d.slice(0,4))+keys.map(k=>`<br>${keys.length>1?R.KEYS[k].name+': ':''}<b>${R.n1(p[k])}</b>`).join('');T.style.display='block';
+    T.style.left=Math.max(0,Math.min(W-T.offsetWidth,x(p.t)-T.offsetWidth/2))+'px'};
+  $('plot').onpointermove=move;$('plot').onpointerdown=move;$('plot').onpointerleave=()=>{$('cur').innerHTML='';$('tip').style.display='none'};
+}
+function table(){
+  const K=R.KEYS[key],col=K.col;$('tT').textContent=K.name+' का पूरा डेटा';
+  buttons($('tabs'),[['d','दिन-वार'],['m','महीने-वार'],['y','साल-वार']],tab,id=>{tab=id;full=false;table()});
+  let rows=[],head;
+  if(tab==='d'){head=['तारीख','km','इंडेक्स','अंक','%'];
+    rows=D.daily.map((r,i,a)=>{const v=r[col],p=i?a[i-1][col]:null;return `<tr><td>${R.dm(r[0])} <small>${WD[new Date(R.t(r[0])).getUTCDay()]}</small></td><td>${R.n1(key==='rrr'?r[3]:r[4])}</td><td class="v">${R.n1(v)}</td>${p?`<td class="c">${tch(v-p)}</td><td class="c">${tch((v/p-1)*100,'%')}</td>`:'<td colspan="2"><small>दैनिक शुरुआत</small></td>'}</tr>`}).reverse()}
+  else if(tab==='m'){head=['महीना','कुल km','रनर','इंडेक्स','%'];
+    rows=D.monthly.map((r,i,a)=>{const v=r[col],p=i?a[i-1][col]:null,cur=i===a.length-1&&r[5]!==undefined;return `<tr><td>${R.my(r[0])}${cur?` <small>(${r[5]} तक)</small>`:''}</td><td>${R.n0(r[3])}</td><td>${r[4]}</td><td class="v">${R.n0(v)}</td><td class="c">${p?tch((v/p-1)*100,'%'):'<small>शुरुआत</small>'}</td></tr>`}).reverse()}
+  else{head=['साल','कुल km','km/दिन','रनर/<wbr>महीना','औसत<br>इंडेक्स'];
+    rows=D.yearly.map((r,i,a)=>`<tr><td>${r[0]}${i===a.length-1?` <small>(${R.dm(D.asOf)} तक)</small>`:''}</td><td>${R.n0(r[3])}</td><td>${R.n0(r[4])}</td><td>${r[5]}</td><td class="v">${R.n0(r[col])}</td></tr>`).reverse()}
+  const lim=tab==='y'||full?1e9:31;
+  const foot={d:key==='rrr'?'km = नियमों से गिने गए km।':'km = उस दिन की सभी दौड़ के km (वॉक नहीं)।',m:key==='rrr'?'कुल km = सभी दौड़। दिसंबर 2026 से इंडेक्स महीने के आख़िरी दिन का है।':'दिसंबर 2026 से भी यह पूरे महीने का औसत है, इसलिए ऊपर दिख रहे 7 दिन वाले अंक से अलग हो सकता है।',y:'इंडेक्स = पूरे साल का औसत।'}[tab];
+  $('tbl').innerHTML=`<table><thead><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.slice(0,lim).join('')}</tbody></table>${rows.length>lim?`<button type="button" class="all" id="all">सभी ${rows.length} देखें</button>`:''}<p class="note" style="margin:10px 0 0">${foot}</p>`;
+  if($('all'))$('all').onclick=()=>{full=true;table()};
+}
+function show(){R.cards($('cards'),D,k=>{key=k;history.replaceState(null,'','#'+k);show()},key);$('detail').hidden=false;draw();table()}
+$('both').onchange=draw;
+let w=0;addEventListener('resize',()=>{if(D&&innerWidth!==w){w=innerWidth;draw()}});
+addEventListener('hashchange',()=>{const k=location.hash.slice(1);if(D&&R.KEYS[k]){key=k;show()}});
+R.load().then(d=>{D=d;w=innerWidth;$('upd').textContent='· '+R.dm(d.asOf)+' तक';show()}).catch(()=>{$('cards').innerHTML='<div class="card">डेटा नहीं खुल पाया। इंटरनेट देखकर पेज दोबारा खोलें।</div>'});
+})();
+</script>
+</body>
+</html>
