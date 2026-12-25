@@ -6,10 +6,11 @@ activity_log.py runs this by itself, so every 11 AM / 9 PM km update refreshes b
 
 January 2019 = 1000. Monthly points to Nov 2026 and days to 13 Dec 2026 are fixed (data/index-history.json).
 From 14 Dec 2026 the days come from khardungla-activities.json, always recalculated (late uploads):
-- Triple R Index: 7-day average of the counted km (longest activity per runner per day, nothing starting
-  11 PM-4 AM), no runner above 5%. Chain-linked: day / previous day for the same runners, so somebody
+- Every run and walk counts. The challenge rules (one activity a day, nothing 11 PM-4 AM) are for the
+  Khardungla challenge only, not for the index (MURLI, 25 Dec).
+- Triple R Index: 7-day average km, no runner above 5%. Chain-linked: day / previous day for the same runners, so somebody
   new changes nothing; they count from 30 days after their first activity.
-- Growth Index: 7-day average of ALL run km (walks left out), new runners included, against January 2019.
+- Growth Index: 7-day average of all km, new runners included, against January 2019.
 Teams play no part. Murli Khandelwal is left out on every day (his request, 21 Dec).
 """
 import json, os, sys
@@ -20,22 +21,15 @@ from datetime import date, datetime, timedelta, timezone
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LOG = os.path.join(ROOT, "khardungla-activities.json")
 HIST = os.path.join(ROOT, "data", "index-history.json")
-EXC = os.path.join(ROOT, "data", "rule-exceptions.json")
 OUT = os.path.join(ROOT, "khardungla-index.json")
 LINK, OLD, CAP, WAIT = date(2026, 12, 14), date(2026, 12, 24), 0.05, 30
 LEFT_OUT = {"Murli Khandelwal"}
-RUNS = {"Run", "TrailRun", "VirtualRun"}
 IST = timezone(timedelta(hours=5, minutes=30))
 DAY = timedelta(days=1)
 
 
-def load(p, default=None):
-    try:
-        return json.load(open(p, encoding="utf-8"))
-    except FileNotFoundError:
-        if default is None:
-            raise
-        return default
+def load(p):
+    return json.load(open(p, encoding="utf-8"))
 
 
 def capped(v):
@@ -51,56 +45,51 @@ def capped(v):
 
 
 def read_log():
-    ok = set(load(EXC, {}))
-    counted, runs, active, first = defaultdict(dict), defaultdict(float), defaultdict(set), {}
+    km, active, first = defaultdict(lambda: defaultdict(float)), defaultdict(set), {}
     for who, acts in load(LOG)["runners"].items():
         if who in LEFT_OUT:
             continue
-        for e in acts:  # [MM-DD HH:MM, km, type, id, (why not counted), (real km)]
+        for e in acts:  # [MM-DD HH:MM, km, type, id, (why the challenge skips it), (real km)]
             m = int(e[0][:2])
-            d, h = date(2026 if m >= 7 else 2027, m, int(e[0][3:5])), int(e[0][6:8] or 12)
+            d = date(2026 if m >= 7 else 2027, m, int(e[0][3:5]))
             first[who] = min(first.get(who, d), d)
-            if e[2] in RUNS:
-                runs[d] += e[5] if len(e) > 5 else e[1]
-                active[f"{d:%Y-%m}"].add(who)
-            if (len(e) > 4 and e[4]) or ((h >= 23 or h < 4) and e[3] not in ok):
-                continue
-            counted[d][who] = max(counted[d].get(who, 0), e[1])
-    return counted, runs, active, first
+            km[d][who] += e[5] if len(e) > 5 else e[1]
+            active[f"{d:%Y-%m}"].add(who)
+    return km, active, first
 
 
 def build(last=None):
     hist = load(HIST)
     now = datetime.now(IST)
     last = last or (now.date() if (now.hour, now.minute) >= (20, 30) else now.date() - DAY)
-    counted, log_runs, active, first = read_log()
-    runs = {date.fromisoformat(k): v for k, v in hist["runs_daily"].items()}
-    runs.update({d: v for d, v in log_runs.items() if d >= LINK})
+    log, active, first = read_log()
+    total = {date.fromisoformat(k): v for k, v in hist["km_daily"].items()}
+    total.update({d: sum(v.values()) for d, v in log.items() if d >= LINK})
     base = hist["monthly"][0][2] / 31  # km per day in January 2019
 
     def week(d, runners):
         days = [d - DAY * i for i in range(7)]
-        return capped([sum(counted[x].get(r, 0) for x in days) for r in runners])
+        return capped([sum(log[x].get(r, 0) for x in days) for r in runners])
 
     def growth(d):
-        return round(sum(runs.get(d - DAY * i, 0) for i in range(7)) / 7 / base * 1000, 1)
+        return round(sum(total.get(d - DAY * i, 0) for i in range(7)) / 7 / base * 1000, 1)
 
-    monthly = [[ym, rrr, round(km / monthrange(int(ym[:4]), int(ym[5:]))[1] / base * 1000, 1), km, n]
+    monthly = [[ym, rrr, round(km / monthrange(int(ym[:4]), int(ym[5:]))[1] / base * 1000, 1), round(km), n]
                for ym, rrr, km, n in hist["monthly"]]
-    daily = [[d, rrr, growth(date.fromisoformat(d)), km, round(runs[date.fromisoformat(d)], 1)]
-             for d, rrr, km in hist["rrr_daily"]]
+    daily = [[d, rrr, growth(date.fromisoformat(d)), round(total[date.fromisoformat(d)], 1)]
+             for d, rrr in hist["rrr_daily"]]
     value, d = daily[-1][1], LINK + DAY
     while d <= last:
         same = [r for r, f in first.items() if f <= OLD or (d - f).days >= WAIT]
         before = week(d - DAY, same)
         value = value * week(d, same) / before if before else value
-        daily.append([d.isoformat(), round(value, 1), growth(d), round(sum(counted[d].values()), 1), round(runs.get(d, 0), 1)])
+        daily.append([d.isoformat(), round(value, 1), growth(d), round(total.get(d, 0), 1)])
         d += DAY
 
     # months after Nov 2026: Triple R = last day, Growth = average per day so far
     for ym in sorted({x[0][:7] for x in daily}):
         rows = [x for x in daily if x[0][:7] == ym]
-        km = sum(x[4] for x in rows)
+        km = sum(x[3] for x in rows)
         n = len(active[ym])
         if ym == "2026-12":
             n = max(n, hist["runners_dec_2026"])
