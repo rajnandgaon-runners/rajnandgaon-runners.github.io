@@ -24,6 +24,17 @@ DONE = os.path.join(ROOT, "data", "queries-applied.json")
 EXCL = os.path.join(ROOT, "data", "excluded-activities.json")
 
 
+def fix_el(el, old, t, old_t, km):
+    """Elapsed time for a corrected activity: the runner's own, else 0 (= unknown) when the date moved and
+    the old recording is a watch left on (over 30 min/km); it would break the 11 PM rule on the new date.
+    A believable old time is kept, so moving a run by a few minutes can't dodge that rule."""
+    if el:
+        return {"el": el}, ""
+    if t != old_t and (old.get("el") or 0) > km * 1800:
+        return {"el": 0}, f" | old elapsed time {old['el'] / 3600:.1f} h dropped, check that it ended before 11 PM"
+    return {}, ""
+
+
 def apply(q, feed, extra, fixes, excluded, names, mapping, now):
     """Returns (applied?, message)."""
     n, km, el = q["runner"], round(float(q["km"]), 2), int(q.get("el") or 0)
@@ -40,10 +51,10 @@ def apply(q, feed, extra, fixes, excluded, names, mapping, now):
         if act and act in feed:
             if match(feed[act]["who"], names, mapping) != n:
                 return False, f"activity {act} belongs to {feed[act]['who']}"
+            timed, note = fix_el(el, feed[act], t, feed[act]["t"], km)
             fixes[act] = {"t": t, "km": km, **timed, "query": q["id"], "was": [feed[act]["t"], feed[act]["km"]]}
-            note = ""
             if min(parse_t(t), parse_t(feed[act]["t"])) < RULE:
-                note = " | before 19 Dec: weekly leaderboard km may still hold the old value, check the total"
+                note += " | before 19 Dec: weekly leaderboard km may still hold the old value, check the total"
             return True, f"corrected {feed[act]['t']} {feed[act]['km']} -> {t} {km}{note}"
         when = lambda x: x.get("date") or x["added"][5:16].replace("T", " ")
         keys = ["act-" + act] if act else [k for k, x in extra.items() if x["runner"] == n and when(x) == old
@@ -51,7 +62,8 @@ def apply(q, feed, extra, fixes, excluded, names, mapping, now):
         if len(keys) != 1 or keys[0] not in extra or extra[keys[0]]["runner"] != n:
             return False, "the activity to correct was not found"
         x = extra[keys[0]]
-        msg = f"corrected {when(x)} {x['km']} -> {t} {km}"
+        timed, note = fix_el(el, x, t, when(x), km)
+        msg = f"corrected {when(x)} {x['km']} -> {t} {km}{note}"
         x.update({"date": t, "km": km, "query": q["id"], **timed})
         return True, msg
 
