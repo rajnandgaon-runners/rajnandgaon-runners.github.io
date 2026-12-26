@@ -8,5 +8,10 @@
   "runner": "Vikas Yadav",
   "at": "2026-12-25T21:08+05:30",
   "what": "added missing Walk 12-25 06:09 9.0 km"
+ },
+ "qd5dbb0d233": {
+  "runner": "Gopal Sinha",
+  "at": "2026-12-26T11:01+05:30",
+  "what": "added run 12-25 07:08 6.61 km | short Strava link, no id: remove it if the same run arrives later"
  }
 }
