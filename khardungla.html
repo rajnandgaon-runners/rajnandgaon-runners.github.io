@@ -202,7 +202,7 @@ button:disabled{opacity:.5;cursor:wait}
       <div id="dtBoard" style="margin-top:10px"></div>
     </div>
     <div class="card hide" id="dtBuild">
-      <h2>✍️ अपनी ड्रीम टीम बनाइए</h2>
+      <h2 id="dtBuildH">✍️ अपनी ड्रीम टीम बनाइए</h2>
       <p class="muted" style="margin-top:0">4 लिस्ट (A, B, C, D), हर लिस्ट से <b>2 रनर</b>, कुल <b>8 रनर</b>, <b>70 क्रेडिट</b> के बजट में। कोई भी खेल सकता है, रनर भी, परिवार और दोस्त भी।</p>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">
         <input id="dtName" placeholder="आपका नाम (जैसे Abhay Jain)" maxlength="40">
@@ -838,7 +838,7 @@ function dtScore(e,w){let tot=0,b=0;(e.picks||[]).forEach((n,i)=>{const k=dtRunK
 function dtLoad(w){if(!SHEET_URL)return;fetch(SHEET_URL+"?type=kh_dream&week="+w+"&ts="+Date.now()).then(r=>r.json()).then(d=>{if(d&&d.status==="ok"){DT.data[w]=d;DT.ready=true;dtRender()}}).catch(()=>{})}
 function dtRender(){const el=document.getElementById("dtBoard");if(!el||!DATA.updates.length)return;
   const cw=dtCurW(),last=Math.max(DT_FIRST,cw+1),weeks=[];for(let w=DT_FIRST;w<=last;w++)weeks.push(w);
-  if(DT.week===null)DT.week=cw>=DT_FIRST&&!dtOpen(cw+1)?cw:Math.max(DT_FIRST,cw>=DT_FIRST?cw:cw+1);
+  if(DT.week===null)DT.week=dtOpen(cw+1)||cw<DT_FIRST?Math.max(DT_FIRST,cw+1):cw;
   const w=DT.week,s=wkStart(w),e=new Date(s.getTime()+6*864e5),rng=`${s.getUTCDate()} ${MON[s.getUTCMonth()]} – ${e.getUTCDate()} ${MON[e.getUTCMonth()]}`;
   document.getElementById("dtWeeks").innerHTML=weeks.map(x=>`<button class="chip${x===w?" on":""}" style="--c:#ea580c" data-dtw="${x}">गेम ${x-DT_FIRST+1}</button>`).join("")+`<span class="muted" style="align-self:center">${rng} (सोम–रवि)</span>`;
   const st=document.getElementById("dtStatus"),D=DT.data[w],now=Date.now(),started=now>=dtStart(w),done=w<nowWeek();
@@ -862,14 +862,19 @@ function dtFlashRender(){const f=document.getElementById("dtFlash");if(!f)return
   else f.className="dtFlash hide"}
 // One phone can hold up to 5 family teams (different names); saved per week as {lowercase name:{name,picks}}.
 const DT_MAX=5;
-function dtMyAll(w){try{let m=JSON.parse(localStorage.getItem("kh_dt_w"+w)||"null");if(!m)return {};if(m.picks)m={[m.name.toLowerCase()]:m};return m}catch(e){return {}}}
+function dtMyWeek(w){try{let m=JSON.parse(localStorage.getItem("kh_dt_w"+w)||"null");if(!m)return {};if(m.picks)m={[m.name.toLowerCase()]:m};return m}catch(e){return {}}}
+// This phone's teams for week w; teams from earlier games carry over (same as on the server) so they can be edited for the new game.
+function dtMyAll(w){const out={};for(let x=DT_FIRST;x<w;x++)Object.assign(out,dtMyWeek(x));return Object.assign(out,dtMyWeek(w))}
 function dtMine(w,name){const A=dtMyAll(w);if(name)return A[name.toLowerCase()]||null;const k=Object.keys(A);return k.length?A[k[k.length-1]]:null}
-function dtSetSel(m){DT.sel={A:[],B:[],C:[],D:[]};if(m)m.picks.forEach((n,i)=>DT.sel[DT_L[Math.floor(i/2)]].push(n))}
+function dtSetSel(m){DT.sel={A:[],B:[],C:[],D:[]};if(!m)return;const pp=DT.pp;
+  // put each saved runner into the list they are in NOW (lists change every week); keep max 2 per list
+  m.picks.forEach((n,i)=>{let k=DT_L[Math.floor(i/2)];if(pp){const f=DT_L.find(L=>pp.L[L].some(r=>r.n===n));if(!f)return;k=f}if(DT.sel[k].length<2)DT.sel[k].push(n)})}
 function dtTeamHtml(x,w,showKm){const P=(x.picks||[]),tc=n=>{const r=RUNNERS.find(z=>z.name===n);return r?r.team:null};
   return `<div style="margin-top:8px">${showKm?"":`<b>आपकी टीम: ${esc(dtName(x.name))}</b>`}<div class="grid g2" style="gap:6px;margin-top:6px">`+DT_L.map((k,li)=>`<div style="border-left:4px solid #ea580c;padding:4px 8px;font-size:14px"><b>लिस्ट ${k}</b> <span class="muted" style="font-size:12px">${DT_LN[k]}</span><br>`+P.slice(li*2,li*2+2).map(n=>{const t=tc(n);return `<span style="color:${t?t.color:"inherit"}">${t?t.emoji:""}</span> ${esc(n)}${showKm?` <b style="float:right">${fmt1(dtRunKm(n,w))}</b>`:""}`}).join("<br>")+`</div>`).join("")+`</div></div>`}
 function dtUsed(pp){return DT_L.reduce((x,k)=>x+DT.sel[k].reduce((y,n)=>y+(pp.price[n]||0),0),0)}
 function dtBuildRender(){const box=document.getElementById("dtBuild"),w=dtCurW()+1;
-  if(!DT.ready||!dtOpen(w)||DT.week!==w){box.classList.add("hide");return}
+  if(!DT.ready||!dtOpen(w)){box.classList.add("hide");return}
+  document.getElementById("dtBuildH").textContent=`✍️ गेम ${w-DT_FIRST+1} के लिए अपनी ड्रीम टीम बनाइए / बदलिए`;
   box.classList.remove("hide");const pp=dtPools(w);if(!pp)return;DT.pp=pp;
   if(!DT.selW||DT.selW!==w){DT.selW=w;const nm=document.getElementById("dtName").value.trim();dtSetSel(dtMine(w,nm)||(nm?null:dtMine(w)))}
   const mine=Object.values(dtMyAll(w));document.getElementById("dtMyTeams").innerHTML=mine.length?`इस फ़ोन की टीमें (${mine.length}/${DT_MAX}): `+mine.map(x=>`<button class="wgo" data-dtme="${esc(x.name)}">✏️ ${esc(x.name)}</button>`).join(" ")+(mine.length<DT_MAX?` <button class="wgo" data-dtnew="1" style="border-color:#ea580c">➕ परिवार के लिए नई टीम</button>`:""):"";
