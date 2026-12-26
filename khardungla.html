@@ -862,6 +862,14 @@ function dtFlashRender(){const f=document.getElementById("dtFlash");if(!f)return
   else f.className="dtFlash hide"}
 // One phone can hold up to 5 family teams (different names); saved per week as {lowercase name:{name,picks}}.
 const DT_MAX=5;
+// Fetch this mobile's own saved teams from the sheet (works on any phone / after clearing the browser).
+function dtLoadMine(w){const mob=(document.getElementById("dtMob").value||"").replace(/\D/g,"");if(mob.length!==10||!SHEET_URL)return;
+  fetch(SHEET_URL+"?type=kh_dream&week="+w+"&mine="+mob+"&ts="+Date.now()).then(r=>r.json()).then(d=>{if(!d||!d.mine||!d.mine.length)return;
+    const cur=dtMyWeek(w),all=dtMyAll(w);let added=0;d.mine.forEach(x=>{const k=x.name.toLowerCase();if(!all[k]&&x.picks&&x.picks.length){cur[k]={name:x.name,picks:x.picks};added++}});
+    if(added)localStorage.setItem("kh_dt_w"+w,JSON.stringify(cur));
+    const nm=document.getElementById("dtName").value.trim(),emptySel=!DT.sel||DT_L.every(k=>!(DT.sel[k]||[]).filter(Boolean).length);
+    if(emptySel){const m=dtMine(w,nm)||dtMine(w);if(m){document.getElementById("dtName").value=m.name;document.getElementById("dtName").dispatchEvent(new Event("input"));dtSetSel(m)}}
+    dtBuildRender()}).catch(()=>{})}
 function dtMyWeek(w){try{let m=JSON.parse(localStorage.getItem("kh_dt_w"+w)||"null");if(!m)return {};if(m.picks)m={[m.name.toLowerCase()]:m};return m}catch(e){return {}}}
 // This phone's teams for week w; teams from earlier games carry over (same as on the server) so they can be edited for the new game.
 function dtMyAll(w){const out={};for(let x=DT_FIRST;x<w;x++)Object.assign(out,dtMyWeek(x));return Object.assign(out,dtMyWeek(w))}
@@ -887,7 +895,7 @@ function dtBuildRender(){const box=document.getElementById("dtBuild"),w=dtCurW()
   const c=DT_L.reduce((x,k)=>x+DT.sel[k].filter(Boolean).length,0);document.getElementById("dtCount").textContent=c+"/8"+(DT_CREDITS?` · ${used}/${DT_BUDGET} cr`:"");}
 (function(){
   const n=document.getElementById("dtName"),m=document.getElementById("dtMob"),tn=()=>document.getElementById("dtTeamName").textContent=dtName(n.value.trim()||"…");
-  try{const me=JSON.parse(localStorage.getItem("kh_dt_me")||"{}");if(me.name)n.value=me.name;if(me.mob)m.value=me.mob}catch(e){}tn();n.addEventListener("input",tn);n.addEventListener("change",()=>{const x=dtMine(dtCurW()+1,n.value.trim());if(x){dtSetSel(x);dtBuildRender()}});
+  try{const me=JSON.parse(localStorage.getItem("kh_dt_me")||"{}");if(me.name)n.value=me.name;if(me.mob)m.value=me.mob}catch(e){}tn();n.addEventListener("input",tn);m.addEventListener("input",()=>{if(m.value.replace(/\D/g,"").length===10)dtLoadMine(dtCurW()+1)});n.addEventListener("change",()=>{const x=dtMine(dtCurW()+1,n.value.trim());if(x){dtSetSel(x);dtBuildRender()}});
   document.getElementById("t-dream").addEventListener("change",e=>{const s=e.target.closest("[data-dts]");if(!s)return;const [k,slot]=s.dataset.dts.split("|");DT.sel[k][+slot]=s.value||undefined;dtBuildRender()});
   document.getElementById("t-dream").addEventListener("click",e=>{const wb=e.target.closest("[data-dtw]");if(wb){DT.week=+wb.dataset.dtw;dtRender();return}
     const er=e.target.closest("[data-dte]");if(er){document.getElementById("dte"+er.dataset.dte).classList.toggle("hide");return}
@@ -910,7 +918,7 @@ function dtBuildRender(){const box=document.getElementById("dtBuild"),w=dtCurW()
       DT.week=w;dtRender();document.getElementById("dtBoard").closest(".card").scrollIntoView({behavior:"smooth"});
       setTimeout(()=>{dtLoad(w)},4000);setTimeout(()=>{dtLoad(w)},15000);setTimeout(()=>{b.disabled=false},6000);
     }).catch(()=>{b.disabled=false;msg.innerHTML='<span class="bad">सेव नहीं हुआ, फिर कोशिश करें।</span>'})});
-  const go=()=>{if(DATA.updates.length){dtRender();const w=dtCurW();dtLoad(Math.max(DT_FIRST,w+1));if(w>=DT_FIRST)dtLoad(w)}else setTimeout(go,500)};go();
+  const go=()=>{if(DATA.updates.length){dtRender();const w=dtCurW();setTimeout(()=>dtLoadMine(w+1),1500);dtLoad(Math.max(DT_FIRST,w+1));if(w>=DT_FIRST)dtLoad(w)}else setTimeout(go,500)};go();
   setInterval(()=>{if(!document.getElementById("t-dream").classList.contains("hide"))dtRender()},60000);
 })();
 
