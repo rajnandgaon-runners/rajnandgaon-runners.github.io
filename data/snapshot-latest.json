@@ -1,5 +1,5 @@
 {
- "at": "2026-12-26T11:05+05:30",
+ "at": "2026-12-26T21:05+05:30",
  "this_week": {
   "Pankaj Shrirange": 122,
   "Mamta Raicha": 93.9,
@@ -17,14 +17,14 @@
   "Neeraj Hariharno": 50.4,
   "gaurav parakh": 46.1,
   "Saurabh Agrawal": 46.1,
-  "Arpit Jain": 42.1,
+  "Arpit Jain": 43.1,
   "Nikunj Singhal": 41.7,
   "Jitendra Sharma": 40.9,
   "Jitendra Ganshani": 40.3,
   "Naveen Jain": 39.9,
   "Hardeep Kaur🇮🇳": 38.7,
   "Vinay Jain": 38.2,
-  "Vinay Sahu": 38.1,
+  "Vinay Sahu": 48.3,
   "Priyanka S": 36.3,
   "Dr. Gaurav Sakhare": 35.2,
   "Rajesh Sahu 🏃 🚴 🇮🇳": 35.2,
@@ -36,7 +36,7 @@
   "KUSHAL KOTHARI": 32.2,
   "Dr. Pawan Jethani RUNAHOLICS": 32.1,
   "Jayesh Kothari": 30.2,
-  "Vinita Tiwari": 29.4,
+  "Vinita Tiwari": 30.4,
   "Vikas Yadav": 29.1,
   "Ankit Aadi Sharma": 29,
   "Murli Khandelwal": 27.8,
@@ -54,12 +54,12 @@
   "🇮🇳Gagan Deep Singh🇮🇳": 18.6,
   "Greaty Singh 🇮🇳": 17.7,
   "Sandhya Rajesh Sahu": 16.5,
-  "Krupa Thakker": 16.3,
+  "Krupa Thakker": 19.6,
   "ANSHU SHARMA": 16.3,
   "Shailendra awchat": 16,
   "Rahul Bohra": 15.8,
   "Kaushal Sharma": 12,
-  "Danish Ali": 11.3,
+  "Danish Ali": 21.5,
   "Dr Shirish Agrawal": 9.4,
   "Prabhjyot Singh": 9,
   "Resham Sharma": 8,
@@ -72,38 +72,5 @@
   "SUMIT CHANDWANI": 5.1,
   "Neeraj Kotadia": 5.1
  },
- "extra": [
-  {
-   "who": "Ram Thakkar",
-   "km": 7.19,
-   "key": "act-21468888444",
-   "type": "Walk",
-   "date": "12-26 08:01",
-   "el": 5296
-  },
-  {
-   "who": "Anshu Bagga",
-   "km": 7.34,
-   "key": "act-21468744151",
-   "type": "Walk",
-   "date": "12-26 07:54",
-   "el": 3420
-  },
-  {
-   "who": "Rajiv Nahata",
-   "km": 10.02,
-   "key": "act-21468757592",
-   "type": "Walk",
-   "date": "12-26 07:18",
-   "el": 5887
-  },
-  {
-   "who": "Anurag Agrawal",
-   "km": 2.55,
-   "key": "act-21465820787",
-   "type": "Walk",
-   "date": "12-25 22:48",
-   "el": 2590
-  }
- ]
+ "extra": []
 }
