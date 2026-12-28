@@ -1,10 +1,38 @@
 {
- "at": "2026-12-27T22:20+05:30",
+ "at": "2026-12-28T11:05+05:30",
  "this_week": {
-  "Pankaj Shrirange": 196.8,
+  "Pankaj Shrirange": 21.7,
+  "Umesh Kakirwar": 18.1,
+  "gaurav parakh": 12.5,
+  "Suraj Gupta 🇮🇳": 12.4,
+  "Jitesh Jain": 12.2,
+  "Vinay Jain": 12,
+  "Naveen Jain": 12,
+  "Nimish Thakker": 11,
+  "ANSHU SHARMA": 10.2,
+  "Vineet Raicha": 10.1,
+  "Anushka Jain": 9.8,
+  "Girdhari Lal Panjwani": 9.3,
+  "Vinay Sahu": 9.1,
+  "KUSHAL KOTHARI": 9.1,
+  "Dr. Pawan Jethani RUNAHOLICS": 9.1,
+  "Atul Raicha": 7.6,
+  "Jitendra Ganshani": 7.1,
+  "Priyanka S": 7.1,
+  "Dr. Gaurav Sakhare": 6,
+  "Mrinal Choubey": 5.5,
+  "Raja Ostwal": 5.2,
+  "Sukhvinder Bhatia": 5,
+  "Arpit Jain": 3,
+  "Dr Shirish Agrawal": 3,
+  "Greaty Singh 🇮🇳": 2.5,
+  "Shailendra awchat": 2
+ },
+ "last_week": {
+  "Pankaj Shrirange": 147.4,
   "Manjusha Agrawal Chopda": 112.8,
   "Manoj Kumar Sharma": 110,
-  "Mamta Raicha": 93.9,
+  "Mamta Raicha": 111.7,
   "Umesh Kakirwar": 93.8,
   "Atul Raicha": 88.2,
   "Suraj Gupta 🇮🇳": 86.7,
@@ -16,7 +44,7 @@
   "Vinay Sahu": 69.4,
   "Hardeep Kaur🇮🇳": 59.9,
   "Saurabh Agrawal": 57.1,
-  "Chandrabhushan Gaydhane": 56.3,
+  "Chandrabhushan Gaydhane": 61.7,
   "Neeraj Hariharno": 63.9,
   "Divesh Raicha": 66.6,
   "Naveen Jain": 54.9,
@@ -33,7 +61,7 @@
   "Nilesh Jain": 39.1,
   "Priyanka S": 41.8,
   "Kaushal Sharma": 37.7,
-  "Rajesh Sahu 🏃 🚴 🇮🇳": 35.2,
+  "Rajesh Sahu 🏃 🚴 🇮🇳": 36.3,
   "Dr. Pawan Jethani RUNAHOLICS": 35.2,
   "Akash Jain": 49.8,
   "Anushka Jain": 34.4,
@@ -43,7 +71,7 @@
   "Mahesh Bajaj": 32.7,
   "Vinita Tiwari": 30.4,
   "Jayesh Kothari": 30.2,
-  "Murli Khandelwal": 31,
+  "Murli Khandelwal": 34,
   "Krupa Thakker": 29.9,
   "Vikas Yadav": 29.1,
   "Ankit Aadi Sharma": 29,
@@ -68,35 +96,59 @@
   "Dr Shirish Agrawal": 9.4,
   "Raja Ostwal": 8.5,
   "Alok Khandelwal": 18,
-  "Anshita Agrawal": 6.7,
+  "Anshita Agrawal": 8.9,
   "Durgesh Shukla": 5.4,
   "Raju Nahata": 5.3,
   "SUMIT CHANDWANI": 5.1
  },
  "extra": [
   {
-   "who": "Vinod Pawar",
-   "km": 6.0,
-   "key": "act-21487453093",
+   "who": "Ram Thakkar",
+   "km": 5.0,
+   "key": "act-21492498865",
    "type": "Walk",
-   "date": "12-27 20:20",
-   "el": 4211
+   "date": "12-28 08:36",
+   "el": 3665
   },
   {
-   "who": "Prateek Khandelwal",
-   "km": 3.04,
-   "key": "act-21485989921",
+   "who": "Omprakash Sahu",
+   "km": 10.16,
+   "key": "act-21492533385",
    "type": "Walk",
-   "date": "12-27 18:39",
-   "el": 3502
+   "date": "12-28 07:48",
+   "el": 7034
   },
   {
-   "who": "Ramandeep Singh Bhatia",
-   "km": 3.12,
-   "key": "act-21486044899",
+   "who": "Vikas Yadav",
+   "km": 12.09,
+   "key": "act-21492323299",
    "type": "Walk",
-   "date": "12-27 18:51",
-   "el": 2119
+   "date": "12-28 06:19",
+   "el": 7871
+  },
+  {
+   "who": "Prabhjot",
+   "km": 4.0,
+   "key": "act-21492328665",
+   "type": "Walk",
+   "date": "12-28 07:50",
+   "el": 2993
+  },
+  {
+   "who": "Rajiv Nahata",
+   "km": 2.01,
+   "key": "act-21488129571",
+   "type": "Walk",
+   "date": "12-27 21:57",
+   "el": 1751
+  },
+  {
+   "who": "Ram Thakkar",
+   "km": 7.0,
+   "key": "act-21492311863",
+   "type": "Walk",
+   "date": "12-19 07:10",
+   "el": 782756
   }
  ]
 }
