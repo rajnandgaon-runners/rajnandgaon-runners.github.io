@@ -111,6 +111,7 @@ button:disabled{opacity:.5;cursor:wait}
     <button class="tab" data-t="weight">⚖️ वज़न</button>
     <button class="tab" data-t="team">👥 टीम</button>
     <button class="tab" data-t="runner">🏃 रनर</button>
+    <button class="tab" data-t="report" style="border-color:#ea580c">📄 रिपोर्ट कार्ड</button>
     <button class="tab" data-t="plan">🧮 प्लानर</button>
     <button class="tab" data-t="dream" style="border-color:#ea580c">🏏 ड्रीम टीम</button>
     <button class="tab hide" data-t="query" id="queryTab">🙋 क्वेरी</button>
@@ -155,11 +156,25 @@ button:disabled{opacity:.5;cursor:wait}
     <div class="card" id="planBox"><div class="muted">लोड हो रहा है…</div></div>
   </section>
 
+  <!-- 360 REPORT CARD (MURLI 30 Dec): images in reports/, rebuilt weekly -->
+  <section id="t-report" class="hide">
+    <div class="card">
+      <h2>📄 360° रिपोर्ट कार्ड</h2>
+      <label class="muted" for="repSel">अपना नाम चुनें</label>
+      <select id="repSel"></select>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 6px"><a class="btnx" id="repDl" style="text-decoration:none;background:#c2410c">⬇️ डाउनलोड करें</a><button class="btnx hide" id="repSh">📤 शेयर करें</button></div>
+      <div class="muted" id="repAt"></div>
+      <div class="muted" style="font-size:13px;margin-bottom:12px">डाउनलोड न हो तो नीचे फ़ोटो को दबाकर रखें और सेव करें।</div>
+      <img id="repImg" alt="" style="width:100%;border-radius:12px;display:block;min-height:200px;background:#fbf3e4">
+    </div>
+  </section>
+
   <!-- RUNNER -->
   <section id="t-runner" class="hide">
     <div class="card">
       <label class="muted" for="runnerSel">रनर चुनें</label>
       <select id="runnerSel"></select>
+      <button class="btnx" id="repGo" style="margin-top:12px;background:#c2410c">📄 360° रिपोर्ट कार्ड देखें</button>
       <div id="runnerDetail" style="margin-top:12px"></div>
       <div id="runnerLog" style="margin-top:14px"></div>
     </div>
@@ -729,6 +744,19 @@ document.getElementById("admBuild").addEventListener("click",()=>{
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type:"application/json"}));a.download="khardungla-data.json";a.click();
 });
 
+// 360° report card: reports/<Name-With-Dashes>.jpg, reports/index.json {at}
+const REP={v:""},repSel=document.getElementById("repSel"),repFile=n=>n.replace(/\./g,"").replace(/ /g,"-")+".jpg";
+function renderReport(){const n=repSel.value,f=repFile(n),u="reports/"+f+"?v="+REP.v,d=document.getElementById("repDl");
+  d.href=u;d.download="360-report-"+f;const im=document.getElementById("repImg");im.alt=n+" का 360° रिपोर्ट कार्ड";im.src=u}
+function openReport(n){repSel.innerHTML=TEAMS.map(t=>`<optgroup label="${t.emoji} ${t.name}">`+t.runners.map(r=>`<option>${esc(r[0])}</option>`).join("")+`</optgroup>`).join("");
+  n=n||localStorage.getItem("kh_runner");if(n&&RUNNERS.some(r=>r.name===n))repSel.value=n;
+  (REP.v?Promise.resolve():fetch("reports/index.json?ts="+Date.now()).then(r=>r.json()).then(j=>{REP.v=encodeURIComponent(j.at);document.getElementById("repAt").textContent="डेटा: "+new Date(j.at).toLocaleString("hi-IN",{timeZone:"Asia/Kolkata",day:"numeric",month:"long",hour:"numeric",minute:"2-digit"})+" तक · हर सोमवार नया"}).catch(()=>{})).then(renderReport)}
+repSel.addEventListener("change",()=>{localStorage.setItem("kh_runner",repSel.value);const s=document.getElementById("runnerSel");if(s.options.length){s.value=repSel.value;if(window._rs)renderRunner(window._rs)}renderReport()});
+document.querySelector('.tab[data-t="report"]').addEventListener("click",()=>openReport());
+document.getElementById("repGo").addEventListener("click",()=>{show("report");openReport(document.getElementById("runnerSel").value);scrollTo(0,0)});
+if(navigator.canShare&&navigator.canShare({files:[new File([""],"a.jpg",{type:"image/jpeg"})]})){const b=document.getElementById("repSh");b.classList.remove("hide");
+  b.addEventListener("click",async()=>{try{const f=repFile(repSel.value),bl=await(await fetch("reports/"+f+"?v="+REP.v)).blob();await navigator.share({files:[new File([bl],"360-report-"+f,{type:"image/jpeg"})]})}catch(e){}})}
+if(location.hash==="#report")setTimeout(()=>{show("report");openReport()},0);
 if(location.hash==="#weight")setTimeout(()=>show("weight"),0);
 if(location.hash==="#dream")setTimeout(()=>show("dream"),0);
 fetch("khardungla-data.json?ts="+Date.now()).then(r=>r.ok?r.json():{updates:[]}).catch(()=>({updates:[]})).then(d=>{
