@@ -13,5 +13,20 @@
   "runner": "Gopal Sinha",
   "at": "2026-12-26T11:01+05:30",
   "what": "added run 12-25 07:08 6.61 km | short Strava link, no id: remove it if the same run arrives later"
+ },
+ "q7d8ad1f32b": {
+  "runner": "Omprakash Sahu",
+  "at": "2026-12-31T10:45+05:30",
+  "what": "added run 12-29 08:06 8.49 km | short Strava link, no id: remove it if the same run arrives later"
+ },
+ "qe961c5cbc9": {
+  "runner": "Omprakash Sahu",
+  "at": "2026-12-31T10:45+05:30",
+  "what": "added missing Walk 12-30 07:47 6.01 km"
+ },
+ "q3cdeeb78a9": {
+  "runner": "Rajesh Sahu",
+  "at": "2026-12-31T10:45+05:30",
+  "what": "added missing Walk 12-25 22:37 1.22 km"
  }
 }
