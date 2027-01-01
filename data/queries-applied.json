@@ -48,5 +48,20 @@
   "runner": "Rajesh Sahu",
   "at": "2027-01-01T10:15+05:30",
   "what": "corrected 12-25 22:37 1.22 -> 12-26 22:37 1.22"
+ },
+ "qbcad664f07": {
+  "runner": "Sandhya Rajesh Sahu",
+  "at": "2027-01-01T21:04+05:30",
+  "what": "added run 12-29 06:48 2.05 km | short Strava link, no id: remove it if the same run arrives later"
+ },
+ "qd8362b3c69": {
+  "runner": "Sandhya Rajesh Sahu",
+  "at": "2027-01-01T21:04+05:30",
+  "what": "added run 12-27 20:23 1.02 km | short Strava link, no id: remove it if the same run arrives later"
+ },
+ "q10c20608ce": {
+  "runner": "Sandhya Rajesh Sahu",
+  "at": "2027-01-01T21:04+05:30",
+  "what": "added run 12-25 19:28 2.43 km | short Strava link, no id: remove it if the same run arrives later"
  }
 }
